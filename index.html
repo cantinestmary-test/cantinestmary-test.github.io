@@ -178,7 +178,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-07.1526';
+const APPV='2026-12-07.1536';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -555,7 +555,7 @@ function enter(n,pin,mc){
   S.servant=n;S.seen=Date.now();save();closeSheet(true);
   if(S.api&&(mc||isAdmin()&&pin.length<6)){newPin(true,mc);return}
   afterLogin()}
-// المسؤول بيدخل على البيع على طول، ولو عايز يقف على محطة يغيّرها من زرارها. الخدام بيختاروا
+// المسؤول بيدخل على الرئيسية على طول، ولو عايز يقف على محطة يغيّرها من زرار اسمه فوق. الخدام بيختاروا
 function afterLogin(){if(isAdmin()){S.station='';tab='day';lastWait=-1;save();render();scrollTo(0,0)}else chooseMode()}
 // تغيير الرقم السري: أي حد لرقمه هو. المسؤول ٦ أرقام على الأقل، والخادم ٤.
 // لازم يتغيّر أول ما الشخص يدخل لو المسؤول هو اللي عمله (عشان محدش يعرف رقم حد)
@@ -616,7 +616,8 @@ function firstAdmin(){
     try{
     const u={n,r:'admin',h:await pinHash(n,pn),on:true,ip:true};S.users.push(u);S.servant=n;S.seen=Date.now();save();queue('user',u);closeSheet(true);afterLogin()}catch(e){err('حصلت مشكلة: '+e.message)}};
 }
-$('#who').onclick=()=>{if(!S.servant)return login();openSheet(`<h2>${esc(S.servant)}</h2><p class="mut">${LVN[lvl()]}${isLead()?' · مسؤول الشيفت النهارده':''}${isDev()&&S.api?' · مطوّر':''}</p><button class="btn pri" id="lo" style="width:100%">اخرج (وسيب الموبايل لحد تاني)</button>${S.api?'<p></p><button class="btn" id="cpin" style="width:100%">غيّر رقمي السري</button>':''}<p></p><button class="btn" id="wipe" style="width:100%">امسح الموبايل ده</button><p class="mut">«امسح الموبايل ده» بيشيل كل حاجة من على الموبايل ده بس، ومابيشتغلش لو فيه حاجة لسه ماترفعتش للشيت.</p>`);
+$('#who').onclick=()=>{if(!S.servant)return login();openSheet(`<h2>${esc(S.servant)}</h2><p class="mut">${LVN[lvl()]}${isLead()?' · مسؤول الشيفت النهارده':''}${isDev()&&S.api?' · مطوّر':''}</p><button class="btn pri" id="lo" style="width:100%">اخرج (وسيب الموبايل لحد تاني)</button><p></p><button class="btn" id="chm" style="width:100%">🥪 ☕ 🛒 غيّر الموبايل ده: بيع ولا محطة</button>${S.api?'<p></p><button class="btn" id="cpin" style="width:100%">غيّر رقمي السري</button>':''}<p></p><button class="btn" id="wipe" style="width:100%">امسح الموبايل ده</button><p class="mut">«امسح الموبايل ده» بيشيل كل حاجة من على الموبايل ده بس، ومابيشتغلش لو فيه حاجة لسه ماترفعتش للشيت.</p>`);
+  $('#chm').onclick=()=>{closeSheet(true);chooseMode()};
   $('#lo').onclick=()=>{
     // «اخرج» بيقفل التصريح على السيرفر كمان (جولة ٤). لو النت قاطع بيتبعت أول ما يرجع
     const tk=S.tok[S.servant];if(S.api&&tk){S.out.push({id:'logout-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),type:'logout',data:{t:Date.now()},by:S.servant,tk});save();push()}
