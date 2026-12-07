@@ -178,7 +178,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-07.1908';
+const APPV='2026-12-07.1954';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -247,8 +247,10 @@ async function push(){
   }catch(e){}
   pushing=false;syncPill();if(S.out.length&&S.synced>Date.now()-3000)setTimeout(push,500);
 }
+let pullBusy=false;
 async function pull(){
-  if(!S.api||navigator.onLine===false)return;
+  if(!S.api||navigator.onLine===false||pullBusy)return;pullBusy=true;try{await pull2()}finally{pullBusy=false}}
+async function pull2(){
   const tk=S.tok[S.servant]||Object.values(S.tok)[0]||'';
   try{const r=await fetch(S.api+(S.api.includes('?')?'&':'?')+'tok='+encodeURIComponent(tk));const j=await r.json();if(j&&j.env){envStop(j.err);return}if(!j.ok)return;
     if(j.pub){
@@ -1310,8 +1312,11 @@ function rStation(){
   document.querySelectorAll('[data-uh]').forEach(b=>b.onclick=()=>{markHand(b.dataset.uh,k,1);lastWait++;render()});
 }
 // المحطة بتسأل الشيت كل ٤ ثواني عن طلبات النهارده بس
+// طلب واحد بس في نفس الوقت من كل موبايل (الشيت بياخد ٢–٥ ثواني في الرد)
+let stBusy=false;
 async function pullSt(){
-  if(!S.api||navigator.onLine===false)return;
+  if(!S.api||navigator.onLine===false||stBusy)return;stBusy=true;try{await pullSt2()}finally{stBusy=false}}
+async function pullSt2(){
   const tb0=tab==='sell'?topBar():'';
   try{const r=await fetch(S.api+(S.api.includes('?')?'&':'?')+'st=1&tok='+encodeURIComponent(S.tok[S.servant]||''));const j=await r.json();if(j&&j.env){envStop(j.err);return}if(!j.ok)return;
     const voided=new Set(S.out.filter(o=>o.type==='void').map(o=>String(o.data.id))),d=today();
