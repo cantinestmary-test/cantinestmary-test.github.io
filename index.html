@@ -142,7 +142,7 @@ main{padding:10px max(4vw,12px);max-width:1240px;margin:auto}
 .dpk .btn.on,.qk .btn.on{background:var(--brown);color:#F6EEE2;border-color:var(--brown)}
 .phs{min-height:18px;margin-top:3px}
 .cnt{width:76px;text-align:center}
-.toast{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--olive);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;z-index:20;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
+.toast{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--olive);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;z-index:150;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:none}.toast.bad{background:#a33}
 .note{background:var(--sand);border-radius:12px;padding:8px 12px;font-size:14px;margin:8px 0}
 h3{margin:14px 0 8px;font-size:18px}
@@ -178,7 +178,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-07.1311';
+const APPV='2026-12-07.1526';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
