@@ -175,7 +175,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-07.0843';
+const APPV='2026-12-07.1009';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -897,7 +897,7 @@ function rOrders(){
   document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=e=>{e.stopPropagation();ord=get(b.dataset.ar);rOrderPane()});
   document.querySelectorAll('[data-o]').forEach(c=>c.onclick=()=>{ord=get(c.dataset.o);rOrderPane()});
   document.querySelectorAll('[data-rqx]').forEach(b=>b.onclick=()=>{S.reqSeen=(S.reqSeen||[]).concat(b.dataset.rqx);save();render()});
-  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=()=>{const it=BY[b.dataset.rqa],k=digits(it.req.ph||'')||String(it.req.c||'').trim();S.reqSeen=(S.reqSeen||[]).concat(it.b);save();
+  document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=()=>{const it=BY[b.dataset.rqa],k=custKey({ph:it.req.ph||'',c:it.req.c||''});S.reqSeen=(S.reqSeen||[]).concat(it.b);save();
     const ex=S.orders.find(o=>custKey(o)===k&&!['اتسلّم','اتلغى'].includes(oSt(o)));
     ord=ex?get(ex.id):{id:Date.now(),c:it.req.c||'',ph:it.req.ph||'',lines:[],pays:[],refs:[],keep:0,st:'مستني المورد',by:S.servant};oAdd(ord,it.b);rOrderPane()});
 }
@@ -923,6 +923,7 @@ function rOrderPane(){
   const res=o._q?ITEMS.filter(i=>!i.pend&&match(i,o._q)).slice(0,6):[],old=S.orders.some(x=>x.id===o.id),d=today();
   const bal=oBal(o),due=oDue(o),paid=oPaid(o),cr=credit(custKey(o));
   const readyAmt=Math.max(0,o.lines.reduce((a,l)=>a+l.p*l.a,0)+(o.keep||0)-paid);
+  const oth=custKey(o)?S.orders.filter(x=>x.id!==o.id&&custKey(x)===custKey(o)&&!['اتسلّم','اتلغى'].includes(oSt(x))):[];
   const split=old&&o.lines.some(l=>dayOf(l.t)===d)&&o.lines.some(l=>dayOf(l.t)!==d);
   // كل صنف: حالة واحدة بلون (في الكانتين / لسه ماوصلش من المورد / اتسلّم)، وزرار واحد «وصل». التصليح جوه «⋯ تعديل»
   const line=(l,k)=>{const live=l.q-l.x,wt=lWait(l),rd=lReady(l),hn=l.h,many=live>1;
@@ -957,6 +958,7 @@ function rOrderPane(){
   ${o.lines.some(l=>lReady(l)>0)?`<button class="btn ok" id="ohand" style="width:100%;min-height:52px">سلّم للعميل</button><p></p>`:''}
   ${openResp(o)?`<div class="note" style="color:var(--clay)">اتسلّم من غير فلوس: ${ar(oOwe(o))} ج مسؤولية ${esc(o.resp.by)} · ${esc(o.resp.how)}${o.resp.when?' لحد '+esc(whenD(o.resp.when)):''} · ${whyTxt(o.resp)}</div>`:''}
   ${o.xdec?`<p class="mut">اللي اتلغى قبل ما ييجي: ${o.xdec.m==='sup'?'اتلغى مع المورد':'هييجي ويتباع عادي'} (${esc(o.xdec.by)}، ${new Date(o.xdec.t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})})</p>`:''}
+  ${oth.length?`<div class="note" style="color:var(--clay)">العميل ده ليه كمان ${oth.length>1?ar(oth.length)+' أوردرات مفتوحة':'أوردر مفتوح'} (${ar(oth.reduce((a,x)=>a+oDue(x),0))} ج). رسالة الواتساب هنا فيها الأوردر ده بس.</div><p></p>`:''}
   <div class="row2"><button class="btn pri" id="sv">احفظ</button>${phE164(o.ph)?`<a class="btn" id="wa" target="_blank" rel="noopener" href="${waLink(o.ph,waText(o))}" style="text-align:center">ابعت الفاتورة واتساب</a>`:`<button class="btn" id="wa">انسخ رسالة الواتساب${o.wu?' (لـ @'+esc(o.wu)+')':''}</button>`}</div>
   ${old&&(o.lines.some(l=>l.q-l.x>l.h)||bal<0)?`<button class="btn" id="ocan" style="width:100%;margin-top:8px">العميل لغى / رجّع فلوس</button>`:''}
   <textarea class="inp" id="wat" readonly style="display:none;margin-top:10px"></textarea><input type="file" accept="image/*" capture="environment" id="ofile" hidden>`);
@@ -1002,7 +1004,7 @@ function rOrderPane(){
     if(isAdmin()){newItem(code);setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50);return}
     reqItem(nm,code,o)};
   $('#sv').onclick=()=>{if(commit(o)){guard=null;closeSheet();render()}};
-  if(phE164(o.ph))$('#wa').onclick=()=>toast('بيفتح الواتساب…');else $('#wa').onclick=async()=>{const t=waText(o),w=$('#wat');w.value=t;w.style.display='block';try{await navigator.clipboard.writeText(t);toast(o.wu?'الرسالة اتنسخت ✓ دوّر على @'+o.wu+' في واتساب':'الرسالة اتنسخت ✓')}catch(e){w.select();toast('علّم الرسالة وانسخها')}};
+  if(phE164(o.ph))$('#wa').onclick=()=>{$('#wa').href=waLink(o.ph,waText(o));toast('بيفتح الواتساب…')};else $('#wa').onclick=async()=>{const t=waText(o),w=$('#wat');w.value=t;w.style.display='block';try{await navigator.clipboard.writeText(t);toast(o.wu?'الرسالة اتنسخت ✓ دوّر على @'+o.wu+' في واتساب':'الرسالة اتنسخت ✓')}catch(e){w.select();toast('علّم الرسالة وانسخها')}};
 }
 // طلب تسجيل صنف: الخادم مايضيفش صنف في أوردر. بيبعت التفاصيل للمسؤول، والمسؤول يسجله بكود وسعر، وبعدها الخادم يعمل الأوردر
 function reqItem(nm,code,o){
@@ -1435,6 +1437,8 @@ function closeWarnings(){const W=[],H=hands(),L=dayList(),PI=pendInsta();
   return W}
 // واتساب: لينك wa.me، بالرقم لو موجود (موبايل مصري 01… بيبقى 201…)
 function waLink(ph,text){const e=phE164(ph);ph=e?e.slice(1):'';return 'https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(text)}
+// ملخص اليوم بيتكتب وقت الدوسة، مش وقت ما الشاشة اترسمت (عشان البيعات اللي جت بعد كده من موبايلات تانية)
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#wsum');if(a)a.href=waLink('',daySummary())},true);
 // ملخص آخر اليوم: من غير إيموجي، سطر لكل حاجة
 function daySummary(){const L=dayList(),sum=f=>L.filter(f).reduce((a,s)=>a+s.tot,0),H=hands(),c=(S.closes||[]).filter(x=>x.d===today()).slice(-1)[0];
   const it={};L.forEach(s=>s.items.forEach(i=>{if(!String(i.b).startsWith('order-'))it[i.n]=(it[i.n]||0)+i.q}));
