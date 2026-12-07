@@ -175,7 +175,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-07.1009';
+const APPV='2026-12-07.1044';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1004,7 +1004,7 @@ function rOrderPane(){
     if(isAdmin()){newItem(code);setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50);return}
     reqItem(nm,code,o)};
   $('#sv').onclick=()=>{if(commit(o)){guard=null;closeSheet();render()}};
-  if(phE164(o.ph))$('#wa').onclick=()=>{$('#wa').href=waLink(o.ph,waText(o));toast('بيفتح الواتساب…')};else $('#wa').onclick=async()=>{const t=waText(o),w=$('#wat');w.value=t;w.style.display='block';try{await navigator.clipboard.writeText(t);toast(o.wu?'الرسالة اتنسخت ✓ دوّر على @'+o.wu+' في واتساب':'الرسالة اتنسخت ✓')}catch(e){w.select();toast('علّم الرسالة وانسخها')}};
+  if(phE164(o.ph))$('#wa').onclick=e=>{if(!o.lines.some(l=>l.q>l.x)){e.preventDefault();return toast('الأوردر لسه مفيهوش أصناف',1)}$('#wa').href=waLink(o.ph,waText(o));toast('بيفتح الواتساب…')};else $('#wa').onclick=async()=>{if(!o.lines.some(l=>l.q>l.x))return toast('الأوردر لسه مفيهوش أصناف',1);const t=waText(o),w=$('#wat');w.value=t;w.style.display='block';try{await navigator.clipboard.writeText(t);toast(o.wu?'الرسالة اتنسخت ✓ دوّر على @'+o.wu+' في واتساب':'الرسالة اتنسخت ✓')}catch(e){w.select();toast('علّم الرسالة وانسخها')}};
 }
 // طلب تسجيل صنف: الخادم مايضيفش صنف في أوردر. بيبعت التفاصيل للمسؤول، والمسؤول يسجله بكود وسعر، وبعدها الخادم يعمل الأوردر
 function reqItem(nm,code,o){
