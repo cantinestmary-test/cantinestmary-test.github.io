@@ -339,7 +339,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.2158';
+const APPV='2026-12-08.2319';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -444,6 +444,7 @@ async function pull2(){
     if(!S.out.some(o=>o.type==='cevt')){if(Object.keys(j.counts).length)S.counts=j.counts;if(j.countAt)S.countAt=j.countAt;if(j.countN)S.countN=j.countN;if('cevt' in j)mergeCevt(j.cevt)}
     // جولة ٧: المبيع من آخر جرد لحد أول النهارده (من السيرفر)، والوصفات
     if(j.sold){S.sold=j.sold;S.soldFrom=j.soldFrom||0;S.soldDay=j.soldDay||0}if(j.recipes&&!S.out.some(o=>o.type==='recipe'))S.rcp=j.recipes;
+    if(j.closes){const pc=new Set(S.out.filter(o=>o.type==='close').map(o=>o.data.t));S.closes=j.closes.concat((S.closes||[]).filter(c=>pc.has(c.t)))}
     if(j.floats){const pf=new Set(S.out.filter(o=>o.type==='float').map(o=>o.data.t));S.floats=j.floats.concat((S.floats||[]).filter(f=>pf.has(f.t)))}
     if(j.hands)S.rhands=j.hands;
     if(j.lists){const pl=new Set(S.out.filter(o=>o.type==='lists').map(o=>o.data.k));S.lists=Object.assign({},...Object.entries(j.lists).filter(([k])=>!pl.has(k)).map(([k,v])=>({[k]:v})),Object.fromEntries(Object.entries(S.lists||{}).filter(([k])=>pl.has(k))))}
@@ -767,8 +768,8 @@ const me=()=>S.users.find(u=>u.n===S.servant&&u.on!==false);
 const isAdmin=()=>me()?.r==='admin';
 // ===== الصلاحيات (جولة ٤): نفس قايمة PERMS اللي في الشيت. الشيت هو اللي بيرفض، والأبلكيشن بيخفي الزراير =====
 const PERMS={
-  super:['users','devs','items','lists','cevt_ok','export','shift_set','alerts','void_any','refund','float','close','cevt_start','rec_ok','queue_admin'],
-  admin:['alerts','void_any','refund','float','close','cevt_start','rec_ok','queue_admin'],
+  super:['users','devs','items','lists','cevt_ok','export','shift_set','alerts','void_any','refund','float','close','cevt_start','csec_free','rec_ok','queue_admin'],
+  admin:['alerts','void_any','refund','float','close','csec_free','rec_ok','queue_admin'],
   lead:['float','close','queue_admin'],
   servant:[]};
 // من غير شيت (النموذج التجريبي) المسؤول = رئيسي زي الأول
@@ -1034,7 +1035,7 @@ function rCount(){
   ${low.length?`<h3 class="low">قرّب يخلص (${ar(low.length)})</h3>`+low.map(row).join(''):''}
   ${known.length?`<h3>موجود</h3>`+known.map(row).join(''):''}
   ${unk.length?`<details class="sec" ${known.length||low.length?'':'open'}><summary>مش متعدّين (${ar(unk.length)})</summary>${unk.map(row).join('')}</details>`:''}
-  <p></p>${can('items')?'<button class="btn" id="rcpgo" style="width:100%;min-height:52px;margin-bottom:8px">☕ الخامات ووصفات المشاريب</button>':''}${isAdmin()?'<button class="btn" id="cstart" style="width:100%;min-height:52px">📋 ابدأ جرد</button>':'<div class="note">الجرد بيبدأه يوسف أو أبونا. لما يبدأ، هتلاقي الأقسام هنا وتاخد قسم تعدّه.</div>'}
+  <p></p>${can('items')?'<button class="btn" id="rcpgo" style="width:100%;min-height:52px;margin-bottom:8px">☕ الخامات ووصفات المشاريب</button>':''}${can('cevt_start')?'<button class="btn" id="cstart" style="width:100%;min-height:52px">📋 ابدأ جرد</button>':'<div class="note">الجرد بيبدأه يوسف أو أبونا مارك ماهر. لما يبدأ، هتلاقي الأقسام هنا وتاخد قسم تعدّه.</div>'}
   <p class="mut">${S.countAt?'آخر جرد اتعتمد '+new Date(S.countAt).toLocaleString('ar-EG')+(S.cevtLast?' ('+esc(S.cevtLast.okBy)+')':'')+'. ':''}الموجود = الجرد + البضاعة اللي اتوافق عليها − اللي اتباع. «قرّب يخلص» = ${ar(LOW)} أو أقل.</p>`;
   bindSearch();
   if($('#rcpgo'))$('#rcpgo').onclick=()=>rcpPane();
@@ -1832,20 +1833,22 @@ function bindShift(){if($('#dq'))$('#dq').onclick=qPane;
   if($('#shx2'))$('#shx2').onclick=()=>ask('تشيل مسؤول الشيفت؟',()=>{S.shift=null;save();queue('shift',{act:'end',d:today()});render()})}
 // قفلة اليوم: عدّ الدرج (المسؤولين ومسؤول الشيفت)
 function closePane(L){const d=today(),sum=f=>L.filter(f).reduce((a,s)=>a+s.tot,0);const fl0=floatOf(d)||0,csh=sum(s=>s.m==='cash'),exp=fl0+csh,ins=sum(s=>s.m==='insta'),W=closeWarnings();
-    openSheet(`<h2>قفلة اليوم</h2>${W.length?`<div class="note" style="color:var(--clay)"><b>قبل ما تقفل:</b><br>${W.map(w=>'• '+w.t).join('<br>')}</div>`:'<div class="note">كله متقفل ✓ مفيش حاجة معلّقة.</div>'}
+    const prev=(S.closes||[]).filter(c=>c.d===d).slice(-1)[0];
+    openSheet(`<h2>قفلة اليوم</h2>${prev?`<div class="note" style="color:var(--clay)"><b>الدرج اتقفل قبل كده النهارده</b> ${tm(prev.t)} بواسطة ${esc(prev.by)}: الدرج ${ar(prev.cnt)} والمفروض ${ar(prev.exp)}.</div>`:''}${W.length?`<div class="note" style="color:var(--clay)"><b>قبل ما تقفل:</b><br>${W.map(w=>'• '+w.t).join('<br>')}</div>`:'<div class="note">كله متقفل ✓ مفيش حاجة معلّقة.</div>'}
     ${floatOf(d)==null?'<div class="note">فكة أول اليوم ماتكتبتش. لو كان في الدرج فكة من الأول، اكتبها من «فكة أول اليوم» الأول.</div>':''}<div class="kpis"><div class="kpi"><span>المفروض في الدرج</span><b>${ar(exp)} ج</b><span class="mut">فكة ${ar(fl0)} + كاش ${ar(sum(s=>s.m==='cash'&&!s.r))}${sum(s=>s.m==='cash'&&s.r)?' − مرتجع '+ar(-sum(s=>s.m==='cash'&&s.r)):''}</span></div><div class="kpi"><span>إنستا باي (راجعه على التطبيق)</span><b>${ar(ins)} ج</b></div></div>
     <label>عدّيت الدرج، فيه كام؟</label><input class="inp" id="cnt" inputmode="numeric" placeholder="المبلغ اللي في الدرج"><div class="tot" id="dif"><span>الفرق</span><span>—</span></div>
     <input class="inp" id="cnt2" placeholder="ملاحظة (مثلاً: اتصرف ١٠٠ مواصلات)"><p></p><button class="btn pri" id="csv" style="width:100%">سجّل القفلة</button>
     <p class="mut">اكتب كل اللي في الدرج زي ما هو، والفكة بتتطرح لوحدها.</p>`);
     $('#cnt').oninput=e=>{const c=toNum(e.target.value)||0,df=c-exp;$('#dif').innerHTML=`<span>الفرق</span><span>${e.target.value?(df===0?'مظبوط ✓':(df>0?'زيادة ':'عجز ')+ar(Math.abs(df))+' ج'):'—'}</span>`;$('#dif').style.color=df<0?'var(--clay)':''};
-    $('#csv').onclick=()=>{const v=toNum($('#cnt').value);if(isNaN(v)){toast('اكتب المبلغ اللي في الدرج بالأرقام',1);return}const c={id:Date.now(),t:Date.now(),d,by:S.servant,cnt:v,exp,ins,fl:fl0,nt:$('#cnt2').value.trim()};S.closes=(S.closes||[]).concat(c);save();queue('close',c);
+    $('#csv').onclick=e=>{const v=toNum($('#cnt').value);if(isNaN(v)){toast('اكتب المبلغ اللي في الدرج بالأرقام',1);return}
+      if(prev&&!e.currentTarget.dataset.sure)return confirmTap(e.currentTarget,'الدرج اتقفل قبل كده النهارده ('+prev.by+' '+tm(prev.t)+'). تقفله تاني؟');const c={id:Date.now(),t:Date.now(),d,by:S.servant,cnt:v,exp,ins,fl:fl0,nt:$('#cnt2').value.trim()};S.closes=(S.closes||[]).concat(c);save();queue('close',c);
       openSheet(`<h2>القفلة اتسجلت ✓</h2><p>الدرج ${ar(v)} والمفروض ${ar(exp)}: <b>${v===exp?'مظبوط':(v>exp?'زيادة ':'عجز ')+(v===exp?'':ar(Math.abs(v-exp))+' ج')}</b></p><a class="btn ok" target="_blank" rel="noopener" href="${waLink('',daySummary())}" style="display:block;text-align:center">ابعت الملخص على الواتساب</a><p></p><button class="btn" id="cdone" style="width:100%">تمام</button>`);$('#cdone').onclick=()=>{closeSheet();render()}}}
 // مسؤول الشيفت (لو خادم): الفكة، والقفلة، والدور بس
 function rLeadDay(){const d=today(),L=dayList(),fl=floatOf(d),sum=f=>L.filter(f).reduce((a,s)=>a+s.tot,0);
   $('#main').innerHTML=`<h2 class="hd">${gw(S.servant,'إنت مسؤول','إنتي مسؤولة')} الشيفت النهارده</h2>${shiftHTML()}
   <h2 class="hd">الدرج</h2><div class="kpis"><div class="kpi"><span>كاش النهارده</span><b>${ar(sum(s=>s.m==='cash'&&!s.r))} ج</b></div></div>
   <div class="line"><span class="nm">فكة أول اليوم في الدرج</span><b>${fl==null?'لسه ماتكتبتش':ar(fl)+' ج'}</b><button class="btn" id="flt">${fl==null?'اكتبها':'عدّل'}</button></div>
-  <button class="btn ok" id="close" style="width:100%;margin:6px 0 4px;min-height:54px">قفلة اليوم: عدّ الدرج</button>${(S.closes||[]).filter(c=>c.d===d).map(c=>`<div class="note">اتقفل ${tm(c.t)} بواسطة ${esc(c.by)}: الدرج ${ar(c.cnt)} والمفروض ${ar(c.exp)}</div>`).join('')}`;
+  <button class="btn ok" id="close" style="width:100%;margin:6px 0 4px;min-height:54px">قفلة اليوم: عدّ الدرج</button>${(S.closes||[]).filter(c=>c.d===d).map(c=>`<div class="note">اتقفل ${tm(c.t)} بواسطة ${esc(c.by)}: الدرج ${ar(c.cnt)} والمفروض ${ar(c.exp)}${c.cnt===c.exp?' · مظبوط ✓':` · <b style="color:var(--clay)">${c.cnt<c.exp?'عجز':'زيادة'} ${ar(Math.abs(c.cnt-c.exp))} ج</b>`}</div>`).join('')}`;
   bindShift();$('#flt').onclick=()=>floatPane(d);$('#close').onclick=()=>closePane(L)}
 let needOpen='';
 function rDay(){if(!isAdmin())return rLeadDay();
@@ -1871,7 +1874,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const H_TODAY=`<h2 class="hd">النهارده</h2>
   <div class="kpis"><div class="kpi"><span>مبيعات النهارده</span><b>${ar(sum(s=>!s.r))} ج</b></div><div class="kpi"><span>كاش النهارده</span><b>${ar(sum(s=>s.m==='cash'&&!s.r))} ج</b></div><div class="kpi"><span>إنستا باي</span><b>${ar(sum(s=>s.m==='insta'&&!s.r))} ج</b></div>${sum(s=>s.r)?`<div class="kpi"><span>مرتجع لعملاء</span><b>${ar(-sum(s=>s.r))} ج</b><span class="mut">كاش ${ar(-sum(s=>s.r&&s.m==='cash'))} · إنستا ${ar(-sum(s=>s.r&&s.m==='insta'))}</span></div>`:''}<div class="kpi"><span>عدد البيعات</span><b>${ar(L.filter(s=>s.m!=='order'&&s.m!=='host'&&!s.r).length)}</b></div></div>
   <div class="line"><span class="nm">فكة أول اليوم في الدرج</span><b>${fl==null?'لسه ماتكتبتش':ar(fl)+' ج'}</b><button class="btn" id="flt">${fl==null?'اكتبها':'عدّل'}</button></div>
-  <button class="btn ok" id="close" style="width:100%;margin:6px 0 4px;min-height:54px">قفلة اليوم: عدّ الدرج</button>${(S.closes||[]).filter(c=>c.d===d).map(c=>`<div class="note">اتقفل ${tm(c.t)} بواسطة ${esc(c.by)}: الدرج ${ar(c.cnt)} والمفروض ${ar(c.exp)} · ${c.cnt-c.exp===0?'مظبوط ✓':(c.cnt>c.exp?'زيادة ':'عجز ')+ar(Math.abs(c.cnt-c.exp))}${c.nt?' · '+esc(c.nt):''}</div>`).join('')}
+  <button class="btn ok" id="close" style="width:100%;margin:6px 0 4px;min-height:54px">قفلة اليوم: عدّ الدرج</button>${(S.closes||[]).filter(c=>c.d===d).map(c=>`<div class="note">اتقفل ${tm(c.t)} بواسطة ${esc(c.by)}: الدرج ${ar(c.cnt)} والمفروض ${ar(c.exp)}${c.cnt===c.exp?' · مظبوط ✓':` · <b style="color:var(--clay)">${c.cnt<c.exp?'عجز':'زيادة'} ${ar(Math.abs(c.cnt-c.exp))} ج</b>`} · ${c.cnt-c.exp===0?'مظبوط ✓':(c.cnt>c.exp?'زيادة ':'عجز ')+ar(Math.abs(c.cnt-c.exp))}${c.nt?' · '+esc(c.nt):''}</div>`).join('')}
   <a class="btn" id="wsum" target="_blank" rel="noopener" href="${waLink('',daySummary())}" style="display:block;text-align:center;margin:6px 0">ابعت ملخص اليوم على الواتساب</a>`;
   const H_SVC=`<details class="sec"><summary>الخدمة والضيافة${SH.length?' ('+ar(SH.filter(s=>s.d===d).length)+' النهارده)':''}</summary>${shHTML(SH)}</details>`;
   const H_REST=`<details class="sec"><summary>مبيعات كل خادم</summary>${Object.entries(by).map(([k,v])=>`<div class="line"><span class="nm">${esc(k)}</span><span class="am">${ar(v)} ج</span></div>`).join('')||'<p class="mut">لسه مفيش بيع النهارده.</p>'}</details>
