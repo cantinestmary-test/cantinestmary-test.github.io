@@ -182,7 +182,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.0143';
+const APPV='2026-12-08.0212';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -302,7 +302,14 @@ const tm=ts=>new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-d
 const sold=b=>S.sales.reduce((a,s)=>a+(s.items.find(i=>i.b===b)?.q||0),0);
 const recIn=(b,ok)=>recs().filter(r=>ok?(r.st==='ok'&&(r.okT||0)>=(S.countAt||0)):r.st==='wait').reduce((a,r)=>a+r.lines.filter(l=>l.b===b).reduce((x,l)=>x+l.q,0),0);
 const stock=b=>S.counts[b]==null?null:S.counts[b]+recIn(b,1)-S.sales.filter(s=>s.t>=(S.countAt||0)).reduce((a,s)=>a+(s.items.find(i=>i.b===b)?.q||0),0);
-const match=(it,qq)=>{if(!qq)return true;const x=nd(qq);return nd(it.n).includes(x)||it.b.includes(digits(qq))||it.s.includes(qq)};
+// جولة ٦: البحث في كل الأبلكيشن (البيع، الأوردر، الاستلام، الجرد، مستني سعر) بيلاقي بالعربي والإنجليزي والماركة والباركود (أسامي Open Food Facts أغلبها إنجليزي)
+const PSYN=[['مية','ميه','مياه','water','aqua'],['عصير','juice'],['لبن','حليب','milk'],['زبادي','يوجرت','yogurt','yoghurt','yoguart'],['جبنه','جبن','cheese'],['شوكولاته','شيكولاته','شوكولا','chocolate','choco'],['بسكويت','كوكيز','biscuit','cookie'],['كيك','كيكه','cake'],['شيبسي','chips','chipsy','crisps'],['بيبسي','pepsi'],['كولا','كوكاكولا','cola','coca'],['مولتو','molto'],['بيك رولز','بيك','bake'],['كرواسون','croissant','crosaint'],['جهينه','juhayna'],['دومتي','domty'],['اديتا','ايديتا','edita'],['ليمون','lemon'],['فراوله','strawberry'],['مانجو','mango'],['شاي','tea'],['قهوه','نسكافيه','coffee','nescafe'],['صودا','soda'],['ريد بول','redbull'],['سفن اب','7up'],['ميرندا','mirinda'],['شويبس','schweppes'],['كادبوري','cadbury'],['جالاكسي','galaxy','galcxy'],['كيت كات','kitkat'],['دوريتوس','doritos'],['ابو عوف','abu auf'],['المراعي','almarai'],['نستله','نسله','نيسله','نستلة','nestle'],['بركه','baraka'],['دساني','dasani'],['حياه','hayat'],['تايجر','tiger'],['هوهوز','hohos'],['تويكس','twix'],['سنيكرز','snickers'],['مارس','mars'],['بونتي','bounty'],['ماكفيتيز','mcvitie'],['اولكر','ulker'],['لامار','lamar'],['بيتي','beyti'],['زيت','oil'],['تونه','tuna'],['ايس كريم','ice cream'],['كريمه','cream'],['فول سوداني','peanut'],['بندق','hazelnut'],['فانيليا','vanilla'],['كراميل','caramel'],['برتقال','orange'],['تفاح','apple'],['جوافه','guava'],['رمان','pomegranate'],['شيكولاته بيضا','white chocolate']];
+const pn=s=>String(s??'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[’'\-–]/g,' ');
+const PSN=PSYN.map(g=>g.map(pn));
+function pmatch(it,qq){const h=pn(it.n+' '+it.s+' '+it.b+' '+(it.req?.sup||'')+' '+(it.req?.by||''));
+  return pn(qq).split(/\s+/).filter(Boolean).every(w0=>{const w=w0.length>4&&w0.startsWith('ال')?w0.slice(2):w0,A=new Set([w0,w]);if(w.length>=2)PSN.forEach(g=>{if(g.some(t=>t.startsWith(w)||(t.length>=3&&w.startsWith(t))))g.forEach(t=>A.add(t))});return [...A].some(a=>h.includes(a))})}
+const match=(it,qq)=>!qq||pmatch(it,qq);
+
 const tileImg=it=>it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<div class="ph">${esc(it.n[0])}</div>`;
 
 function rNavBadge(){const b=document.querySelector('#nav [data-t=day]');if(!b)return;const n=(canIP()?pendInsta().length:0)+(isAdmin()?instaRefs().length+recs().filter(r=>r.st==='wait').length+ITEMS.filter(i=>i.pend).length+openResps().length+xwLines().length:0);b.innerHTML=(isAdmin()?'🏠 الرئيسية':'⚙️ الشيفت')+(n?` <span class="nb">${ar(n)}</span>`:'');
@@ -1007,7 +1014,7 @@ const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+
 const payState=o=>{const pd=oPaid(o),du=oDue(o);return pd<=0?'<span class="tag cl">لسه ما دفعش</span>':pd<du?`<span class="tag cl">دفع ${ar(pd)} من ${ar(du)}</span>`:'<span class="tag ok">مدفوع</span>'};
 function rOrders(){
   S.orders.forEach(normOrder);
-  const f=o=>!q||o.c.includes(q)||(digits(q).replace(/\D/g,'')&&(phE164(o.ph)||o.ph||'').includes(digits(q).replace(/\D/g,'').replace(/^0/,'')));
+  const f=o=>!q||(()=>{const h=pn(o.c+' '+(o.wu||'')+' '+(o.lines||[]).map(l=>l.n).join(' '));return pn(q).split(/\s+/).filter(Boolean).every(w=>h.includes(w))})()||(digits(q).replace(/\D/g,'')&&(phE164(o.ph)||o.ph||'').includes(digits(q).replace(/\D/g,'').replace(/^0/,'')));
   const late=o=>isISO(o.dt)&&o.dt<addD(0)&&!['اتسلّم','اتلغى'].includes(oSt(o));
   const MR=myResp(),RQ=myReqs();
   const card=o=>{const st=oSt(o),w=o.lines.reduce((a,l)=>a+lWait(l),0),r=o.lines.reduce((a,l)=>a+lReady(l),0),hd=o.lines.some(l=>l.h>0)&&st!=='اتسلّم';
@@ -1501,12 +1508,6 @@ function pendCards(L){return L.map(i=>`<div class="card" style="padding:8px 10px
     <div class="bar" style="margin-top:6px">${can('items')?`<input class="inp" data-ip="${esc(i.b)}" inputmode="decimal" placeholder="سعر البيع" value="${i.c?ruleP(i.c):''}" style="text-align:center"><button class="btn ok" data-ipok="${esc(i.b)}">حطّ السعر</button>`:i.c?`<span style="flex:1">السعر المقترح ${ar(ruleP(i.c))} ج</span><input type="hidden" data-ip="${esc(i.b)}" value="${ruleP(i.c)}"><button class="btn ok" data-ipok="${esc(i.b)}">وافق بالسعر ده</button>`:'<span class="mut">مالوش سعر مورد. السعر بيحطه يوسف أو أبونا مارك ماهر.</span>'}</div></div>`).join('')}
 function bindPendItems(after){document.querySelectorAll('[data-ipok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ipok,v=toNum($(`[data-ip="${k}"]`).value);if(!(v>0))return toast('اكتب سعر البيع',1);
   const it=BY[k];it.p=v;delete it.pend;S.pupd=Object.assign(S.pupd||{},{[k]:{p:v,c:it.c||0}});queue('iupd',{b:k,p:v,c:it.c||0});save();render();if(after)after();toast(it.n+': بقى يتباع بـ'+ar(v))})}
-// البحث هنا بيلاقي بالعربي والإنجليزي والماركة والباركود (أسامي Open Food Facts أغلبها إنجليزي)
-const PSYN=[['مية','ميه','مياه','water','aqua'],['عصير','juice'],['لبن','حليب','milk'],['زبادي','يوجرت','yogurt','yoghurt','yoguart'],['جبنه','جبن','cheese'],['شوكولاته','شيكولاته','شوكولا','chocolate','choco'],['بسكويت','كوكيز','biscuit','cookie'],['كيك','كيكه','cake'],['شيبسي','chips','chipsy','crisps'],['بيبسي','pepsi'],['كولا','كوكاكولا','cola','coca'],['مولتو','molto'],['بيك رولز','بيك','bake'],['كرواسون','croissant','crosaint'],['جهينه','juhayna'],['دومتي','domty'],['اديتا','ايديتا','edita'],['ليمون','lemon'],['فراوله','strawberry'],['مانجو','mango'],['شاي','tea'],['قهوه','نسكافيه','coffee','nescafe'],['صودا','soda'],['ريد بول','redbull'],['سفن اب','7up'],['ميرندا','mirinda'],['شويبس','schweppes'],['كادبوري','cadbury'],['جالاكسي','galaxy','galcxy'],['كيت كات','kitkat'],['دوريتوس','doritos'],['ابو عوف','abu auf'],['المراعي','almarai'],['نستله','nestle'],['بركه','baraka'],['دساني','dasani'],['حياه','hayat'],['تايجر','tiger'],['هوهوز','hohos'],['تويكس','twix'],['سنيكرز','snickers'],['مارس','mars'],['بونتي','bounty'],['ماكفيتيز','mcvitie'],['اولكر','ulker'],['لامار','lamar'],['بيتي','beyti'],['زيت','oil'],['تونه','tuna'],['ايس كريم','ice cream'],['كريمه','cream'],['فول سوداني','peanut'],['بندق','hazelnut'],['فانيليا','vanilla'],['كراميل','caramel'],['برتقال','orange'],['تفاح','apple'],['جوافه','guava'],['رمان','pomegranate'],['شيكولاته بيضا','white chocolate']];
-const pn=s=>String(s??'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[’'\-–]/g,' ');
-const PSN=PSYN.map(g=>g.map(pn));
-function pmatch(it,qq){const h=pn(it.n+' '+it.s+' '+it.b+' '+(it.req?.sup||'')+' '+(it.req?.by||''));
-  return pn(qq).split(/\s+/).filter(Boolean).every(w=>{const A=new Set([w]);if(w.length>=2)PSN.forEach(g=>{if(g.some(t=>t.startsWith(w)||(t.length>=3&&w.startsWith(t))))g.forEach(t=>A.add(t))});return [...A].some(a=>h.includes(a))})}
 let pq='',psec='';
 function pendPane(pre){if(pre!=null){pq=String(pre);psec=''}
   openSheet(`<h2>أصناف مستنية سعر</h2><p class="mut">دوّر بالعربي أو الإنجليزي أو الماركة أو الباركود، أو سكان العلبة نفسها.</p>
