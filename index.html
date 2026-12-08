@@ -305,6 +305,8 @@ nav button.on{color:#3A2E27!important;border-bottom:3px solid #B08A44!important;
 .st b{font-size:13.5px!important}
 .stopc{text-align:center;padding:40px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:14px;box-shadow:var(--sh)}
 .stopc .e{font-size:44px}.stopc p{color:var(--mut);font-size:16px}
+/* آيفون: الدوسة المتكررة بسرعة على نفس الزرار (زي ٢ ٢) كان سفاري بيعتبرها «دبل تاب» ويعمل زوم إن/أوت، والزرار بيتلوّن أزرق. التكبير بالصوابع لسه شغال */
+html,body,button,a,input,select,textarea,label,.st,.act{touch-action:manipulation}*{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile img,.tile .ph{height:80px}}
 </style>
@@ -337,7 +339,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.1838';
+const APPV='2026-12-08.2158';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
