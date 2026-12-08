@@ -182,7 +182,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.0305';
+const APPV='2026-12-08.0353';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -214,7 +214,7 @@ const devName=()=>{const u=navigator.userAgent,m=u.match(/Android[^;)]*;\s*([^;)
   const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':m?m[1].trim():/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'كمبيوتر':'موبايل';
   const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'';return (os+(br?' – '+br:'')).slice(0,60)};
 // جولة ٥: الفاتورة اللي في نص البيع بتتحفظ كمان، فالـ refresh مايفضّيهاش
-const save=()=>{try{S.cart=cart;S.cn=custName}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('مقدرتش أحفظ على الموبايل ده',1)}};
+const save=()=>{try{S.cart=cart;S.cn=custName}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* الموبايل اتملى: الفويس اللي لسه مااتبعتش بيتشال الأول عشان البيعات تفضل محفوظة */let cut=0;(S.out||[]).forEach(o=>{if(o.type==='note'&&o.data&&o.data.aud){delete o.data.aud;o.data.m=(o.data.m?o.data.m+' – ':'')+'(الفويس اتشال: الموبايل اتملى)';cut=1}});try{if(!cut)throw e;localStorage.setItem(KEY,JSON.stringify(S));toast('الموبايل اتملى، فالفويس اللي لسه مااتبعتش اتشال. البيعات محفوظة',1)}catch(_){toast('مقدرتش أحفظ على الموبايل ده',1)}}};
 // ===== الدور / الطابور (جولة ٤، بند ٩): الرقم بيطلع من الشيت عشان مايتكررش بين الموبايلات =====
 // st: w مستني، c بيتخدم، d خلص، x مشي
 function mergeQ(L){const P=S.out.filter(o=>o.type==='q');const by={};(L||[]).forEach(x=>by[x.id]=x);
@@ -704,6 +704,7 @@ $('#note').onclick=()=>{if(!S.servant)return toast('ادخل باسمك الأو
     const tk=()=>{const x=Math.floor((Date.now()-t0)/1000);if($('#nrec'))$('#nrec').textContent='⏹ وقّف التسجيل ('+mmss(x)+')';if(x>=MAXS)stopRec()};tk();tmr=setInterval(tk,500)};
   setTimeout(()=>$('#ntx')?.focus(),200);
   $('#nts').onclick=()=>{if(rec&&rec.state==='recording')return toast('وقّف التسجيل الأول',1);const m=$('#ntx').value.trim();if(!m&&!aud)return toast('اكتب الملاحظة أو سجّلها الأول',1);
+    if(aud&&aud.length>1500000)return toast('التسجيل كبير أوي، سجّل أقصر',1);if(aud&&(S.out||[]).some(o=>o.type==='note'&&o.data&&o.data.aud))return toast('فيه فويس قبله لسه مااتبعتش. استنى النت يرجع وابعت بعده',1);
     queue('note',Object.assign({m,tab:where,v:APPV,dev:devName(),t:Date.now()},aud?{aud}:{}));closeSheet(true);toast('وصلت ✓ شكراً')}};
 const touch=()=>{if(S.servant){S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}};
 addEventListener('pointerdown',touch);
