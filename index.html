@@ -182,7 +182,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.0212';
+const APPV='2026-12-08.0227';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -444,7 +444,7 @@ function mySales(){
 }
 // كل نافذة: زرار ✕ ثابت فوق، وزرار الرجوع في الموبايل والـ Esc بيقفلوها.
 // لو فيها حاجة مش محفوظة، أول دوسة بتنبّه وتاني دوسة بتقفل.
-let guard=null,warned=false,inHist=false;
+let guard=null,warned=false,inHist=false,sheetBye=null;
 const sheetOn=()=>$('#sheet').classList.contains('on');
 // جولة ٥: الرسم من التحديث اللي في الخلفية مايمسحش اللي الواحد بيكتبه أو اختاره (الدور، مسؤول الشيفت، أي خانة)
 function keepVals(root,fn){const R=()=>$(root),r=R(),V={};let foc=null;
@@ -481,6 +481,7 @@ function closeSheet(force){
   const g=!force&&guard&&guard();
   if(g&&!warned){warned=true;if(inHist){try{history.pushState({sheet:1},'')}catch(e){}}ask(typeof g==='string'?g:'فيه تعديلات مش محفوظة. تقفل من غير ما تحفظ؟',()=>closeSheet(true),()=>{warned=false});return}
   if(myLock){lockReq('free',myLock);myLock=null}
+  if(sheetBye){const f=sheetBye;sheetBye=null;try{f()}catch(_){}}
   locked=false;guard=null;warned=false;$('#sheet').classList.remove('on');ord=null;document.body.style.overflow='';
   if(inHist){inHist=false;try{if(history.state&&history.state.sheet)history.back()}catch(e){}}
 }
@@ -682,9 +683,28 @@ $('#who').onclick=()=>{if(!S.servant)return login();openSheet(`<h2>${esc(S.serva
 // 💬 ملاحظة: أي حد يكتب كومنت، ويوصل للمطوّر بالاسم والشاشة والوقت (جولة ٤)
 $('#note').onclick=()=>{if(!S.servant)return toast('ادخل باسمك الأول',1);const TN={sell:'البيع',orders:'الأوردرات',count:'المخزون',day:'الرئيسية',st:'المحطة'},where=sheetOn()?($('#pane h2')?.textContent||'').slice(0,40):TN[tab]||tab;
   if(sheetOn()&&guard&&guard())return toast('احفظ الشاشة اللي مفتوحة الأول، وبعدين اكتب الملاحظة',1);
-  openSheet(`<h2>💬 ملاحظة</h2><p class="mut">اكتب أي حاجة: حاجة مش واضحة، غلط، فكرة. هتوصل ليوسف باسمك (${esc(S.servant)}) والشاشة «${esc(where)}».</p><textarea class="inp" id="ntx" placeholder="الملاحظة"></textarea><p></p><button class="btn pri" id="nts" style="width:100%">ابعت</button>`);
+  openSheet(`<h2>💬 ملاحظة</h2><p class="mut">اكتب أو سجّل بصوتك أي حاجة: حاجة مش واضحة، غلط، فكرة. هتوصل ليوسف باسمك (${esc(S.servant)}) والشاشة «${esc(where)}».</p><textarea class="inp" id="ntx" placeholder="الملاحظة"></textarea><p></p>
+  <button class="btn" id="nrec" style="width:100%;min-height:52px">🎤 سجّل بصوتك</button><div id="nrw" style="margin-top:8px"></div><p></p><button class="btn pri" id="nts" style="width:100%">ابعت</button>`);
+  // جولة ٦: فويس نوت (لحد دقيقتين). الصوت بيتحفظ في Drive ويوسف بيسمعه من «الملاحظات»
+  let rec=null,aud='',tmr=0;const MAXS=120,mmss=x=>ar(Math.floor(x/60))+':'+ar(x%60).padStart(2,'٠');
+  const stopRec=()=>{try{if(rec&&rec.state==='recording')rec.stop()}catch(_){}};sheetBye=stopRec;
+  guard=()=>rec&&rec.state==='recording'?'لسه بتسجّل. تقفل من غير ما تبعت؟':aud||$('#ntx')?.value.trim()?'الملاحظة لسه مااتبعتش. تقفل؟':false;
+  $('#nrec').onclick=async()=>{if(rec&&rec.state==='recording'){stopRec();return}
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.MediaRecorder)return toast('الموبايل ده مايقدرش يسجّل صوت، اكتب الملاحظة',1);
+    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('المايك اترفض. اسمحله من إعدادات المتصفح وجرّب تاني',1)}
+    if(!$('#nrec')){st.getTracks().forEach(t=>t.stop());return}
+    const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    const C=[];rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});const t0=Date.now();
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)C.push(e.data)};
+    rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tmr);if(!$('#nrw'))return;const b=new Blob(C,{type:rec.mimeType||mt||'audio/mp4'});
+      if(!b.size)return toast('التسجيل طلع فاضي، جرّب تاني',1);
+      const fr=new FileReader();fr.onload=()=>{aud=String(fr.result);if(!$('#nrw'))return;$('#nrw').innerHTML=`<audio controls src="${URL.createObjectURL(b)}" style="width:100%"></audio><button class="btn" id="nrdel" style="width:100%;margin-top:6px">امسح التسجيل</button>`;
+        $('#nrec').textContent='🎤 سجّل من الأول';$('#nrec').classList.remove('ok');$('#nrdel').onclick=()=>{aud='';$('#nrw').innerHTML=''}};fr.readAsDataURL(b)};
+    rec.start(1000);aud='';$('#nrw').innerHTML='';$('#nrec').classList.add('ok');
+    const tk=()=>{const x=Math.floor((Date.now()-t0)/1000);if($('#nrec'))$('#nrec').textContent='⏹ وقّف التسجيل ('+mmss(x)+')';if(x>=MAXS)stopRec()};tk();tmr=setInterval(tk,500)};
   setTimeout(()=>$('#ntx')?.focus(),200);
-  $('#nts').onclick=()=>{const m=$('#ntx').value.trim();if(!m)return toast('اكتب الملاحظة الأول',1);queue('note',{m,tab:where,v:APPV,dev:devName(),t:Date.now()});closeSheet(true);toast('وصلت ✓ شكراً')}};
+  $('#nts').onclick=()=>{if(rec&&rec.state==='recording')return toast('وقّف التسجيل الأول',1);const m=$('#ntx').value.trim();if(!m&&!aud)return toast('اكتب الملاحظة أو سجّلها الأول',1);
+    queue('note',Object.assign({m,tab:where,v:APPV,dev:devName(),t:Date.now()},aud?{aud}:{}));closeSheet(true);toast('وصلت ✓ شكراً')}};
 const touch=()=>{if(S.servant){S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}};
 addEventListener('pointerdown',touch);
 setInterval(()=>{if(tab==='st'&&document.visibilityState==='visible')touch();if(S.servant&&Date.now()-(S.seen||0)>lockMin()*60000){const m=lockMin(),n=S.servant;closeSheet(true);login();if(S.users.some(u=>u.n===n&&u.on!==false))pinPad(n);toast('اتقفل لوحده بعد '+ar(m)+' دقايق من غير استخدام')}},30000);
@@ -727,7 +747,8 @@ function devsHTML(){const D=(S.devs||[]).slice().sort((a,b)=>(b.on-a.on)||(b.las
   return (can('alerts')?`<details class="sec" ${A.some(a=>Date.now()-a.t<864e5)?'open':''}><summary>التنبيهات${A.length?' ('+ar(A.length)+')':''}</summary><p class="mut">آخر ٧ أيام: عمليات الشيت رفضها، رقم سري غلط، وأسعار مختلفة عن سعر الصنف.</p>${A.map(a=>`<div class="line"><span class="nm">${esc(a.what)}<br><span class="mut">${esc(a.by)} · ${dtm(a.t)}</span></span></div>`).join('')||'<p class="mut">مفيش تنبيهات.</p>'}</details>
   <details class="sec"><summary>الأجهزة (${ar(D.filter(d=>d.on).length)} شغال)</summary><p class="mut">كل موبايل حد دخل عليه. لو موبايل ضاع أو اتسرق، اقفله من هنا.</p>${D.map(d=>`<div class="line"><span class="nm">${esc(d.n)} <span class="tag ${d.on?'ok':''}">${d.on?'شغال':'مقفول'}</span><br><span class="mut">${esc(d.dev)} · آخر استخدام ${dtm(d.last)}${!d.on&&d.lby?' · قفله '+esc(d.lby):''}</span></span><button class="btn" data-dv="${esc(d.id)}" style="min-height:40px">${d.on?'اقفل الموبايل ده':'افتحه'}</button></div>`).join('')||'<p class="mut">لسه.</p>'}<p></p><button class="btn" id="mypin" style="width:100%">غيّر رقمي السري</button></details>`.replace(/<details class="sec"><summary>الأجهزة[\s\S]*$/,m=>can('devs')?m:''):'')+(isDev()?errsHTML()+notesHTML():'')}
 // ملاحظات زرار «💬» (للمطوّر)
-function notesHTML(){const N=S.notes||[];return `<details class="sec" ${N.some(x=>Date.now()-x.t<864e5)?'open':''}><summary>💬 الملاحظات${N.length?' ('+ar(N.length)+')':''}</summary><p class="mut">آخر ١٤ يوم من زرار «💬» في الأبلكيشن.</p>${N.map(x=>`<div class="line"><span class="nm">${esc(x.m)}<br><span class="mut">${esc(x.n)} · ${esc(x.tab||'')} · ${dtm(x.t)}</span></span></div>`).join('')||'<p class="mut">لسه مفيش.</p>'}</details>`}
+function notesHTML(){const A=S.notes||[],N=A.filter(x=>!x.ok),dn=A.length-N.length;return `<details class="sec" ${N.some(x=>Date.now()-x.t<864e5)?'open':''}><summary>💬 الملاحظات${N.length?' ('+ar(N.length)+')':''}</summary><p class="mut">آخر ١٤ يوم من زرار «💬». لما ملاحظة تتحل دوس «اتحلّت»: بتختفي من هنا، والفويس نوت بتاعها بيروح سلة Drive (يفضل ٣٠ يوم لو احتجته).${dn?' اتحل '+ar(dn)+'.':''}</p>${N.map(x=>`<div class="line"><span class="nm">${x.no?'<b>#'+ar(x.no)+'</b> ':''}${esc(x.m)}${x.a?` <a href="${esc(x.a)}" target="_blank" rel="noopener" style="color:var(--clay);font-weight:700">▶️ اسمع</a>`:''}<br><span class="mut">${esc(x.n)} · ${esc(x.tab||'')} · ${dtm(x.t)}</span></span>${x.no?`<button class="btn" data-nok="${esc(x.no)}" style="min-height:38px">✓ اتحلّت</button>`:''}</div>`).join('')||'<p class="mut">مفيش ملاحظات مفتوحة.</p>'}</details>`}
+function bindNotes(){document.querySelectorAll('[data-nok]').forEach(b=>b.onclick=()=>ask('ملاحظة #'+ar(b.dataset.nok)+' اتحلّت؟ هتختفي، والصوت بتاعها لو فيه يروح سلة Drive',()=>{const n=b.dataset.nok;(S.notes||[]).forEach(x=>{if(String(x.no)===n)x.ok=1});save();queue('noteok',{n});render();toast('#'+ar(n)+' اتحلّت ✓')}))}
 // أخطاء الأبلكيشن على الموبايلات (آخر ٧ أيام) + آخر نسخة احتياطية من الشيت
 function errsHTML(){const E=S.aerrs||[],B=S.bak,old=!B||Date.now()-B.t>36*36e5;
   return `<details class="sec" ${E.some(e=>Date.now()-e.t<864e5)||(B&&old)?'open':''}><summary>أخطاء الأبلكيشن${E.length?' ('+ar(E.length)+')':''}${B&&old?' · النسخة الاحتياطية متأخرة':''}</summary>
@@ -1623,7 +1644,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   document.querySelectorAll('[data-o2]').forEach(c=>c.onclick=()=>{tab='orders';render();ord=JSON.parse(JSON.stringify(S.orders.find(o=>o.id==c.dataset.o2)));rOrderPane()});
   $('#close').onclick=()=>closePane(L);
   document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>erpExport(b.dataset.ex,L));
-  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>recView(+b.dataset.rv));if($('#pendgo'))$('#pendgo').onclick=()=>pendPane();
+  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>recView(+b.dataset.rv));if($('#pendgo'))$('#pendgo').onclick=()=>pendPane();bindNotes();
   document.querySelectorAll('[data-rjx]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){return confirmTap(b,'متأكد؟ دوس تاني')}rejImg(b.dataset.rjx);lastPend=Math.max(0,lastPend-1);render();toast('اتسجل: الفلوس على مسؤولية الخادم')});
   document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{markHand(b.dataset.cf,'pay');orderPayMark(b.dataset.cf,1);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}lastPend=Math.max(0,lastPend-1);render();toast('اتأكد ✓ وراح للتحضير')});
   $('#ua').onclick=()=>userPane(null);document.querySelectorAll('[data-ue]').forEach(b=>b.onclick=()=>userPane(+b.dataset.ue));
