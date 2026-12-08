@@ -182,7 +182,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-08.0447';
+const APPV='2026-12-08.1106';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -307,7 +307,7 @@ const recIn=(b,ok)=>recs().filter(r=>ok?(r.st==='ok'&&(r.okT||0)>=(S.countAt||0)
 // وبيعات النهارده من الموبايل (فيها اللي لسه ماترفعش). لو الجرد اتغيّر بعد آخر سحب، الموبايل بيحسب من عنده بس
 const RAWSEC='خامات',isRaw=i=>i&&i.s===RAWSEC,RCP=()=>S.rcp||{};
 const usedBy=b=>{const U=[];Object.entries(RCP()).forEach(([d,L])=>L.forEach(x=>{if(x.r===b)U.push({d,m:x.m||1,y:x.y||1})}));return U};
-const soldLocal=(b,from)=>{const U=usedBy(b);return S.sales.filter(s=>s.t>=from).reduce((a,s)=>a+s.items.reduce((x,i)=>x+(i.b===b?(+i.q||0):0)+U.reduce((y,u)=>y+(i.b===u.d?(+i.q||0)*u.m/u.y:0),0),0),0)};
+const soldLocal=(b,from)=>{const U=usedBy(b);return allSales().filter(s=>s.t>=from).reduce((a,s)=>a+(s.items||[]).reduce((x,i)=>x+(i.b===b?(+i.q||0):0)+U.reduce((y,u)=>y+(i.b===u.d?(+i.q||0)*u.m/u.y:0),0),0),0)};
 const rawSt=b=>{if(S.counts[b]==null)return null;const ok=S.sold&&S.soldFrom===(S.countAt||0)&&S.soldDay>(S.countAt||0),from=ok?S.soldDay:(S.countAt||0);
   return Math.round((S.counts[b]+recIn(b,1)-(ok?(S.sold[b]||0):0)-soldLocal(b,from))*1e6)/1e6};
 // المشروب اللي ليه وصفة: الموجود = أقل عدد كوبايات تطلع من خاماته
