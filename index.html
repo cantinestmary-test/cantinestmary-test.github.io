@@ -339,7 +339,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-09.0010';
+const APPV='2026-12-09.0917';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -461,7 +461,7 @@ function syncPill(){const el=$('#sync');if(!S.api){el.textContent='نسخة تج
   el.textContent=S.out.length?ar(S.out.length)+' مستني النت'+(held.length?' ('+held.join('، ')+': لازم يدخل تاني والنت شغال)':''):(navigator.onLine===false?'النت قاطع':'');el.hidden=!el.textContent}
 let BASE=[];
 function applyPupd(){Object.entries(S.pupd||{}).forEach(([b,v])=>{const it=BY[b];if(it){it.p=v.p;it.c=v.c;delete it.pend}})}
-let ITEMS=[],BY={},tab='sell',sec='',q='',cart={},ord=null,camFor='sell';
+let ITEMS=[],BY={},tab=(()=>{try{const t=localStorage.getItem(KEY+'-tab');return ['sell','orders','count','day'].includes(t)?t:'sell'}catch(e){return 'sell'}})(),sec='',q='',cart={},ord=null,camFor='sell';
 const toast=(m,bad,ms)=>{const t=$('#toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',ms||1800)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const tm=ts=>new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
@@ -488,11 +488,13 @@ const match=(it,qq)=>!qq||pmatch(it,qq);
 const tileImg=it=>it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<div class="ph">${esc(it.n[0])}</div>`;
 
 const NAVI={day:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',orders:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>'};
-function rNavBadge(){const b=document.querySelector('#nav [data-t=day]');if(!b)return;const n=(canIP()?pendInsta().length:0)+(isAdmin()?instaRefs().length+recs().filter(r=>r.st==='wait').length+ITEMS.filter(i=>i.pend).length+openResps().length+xwLines().length:0);b.innerHTML=NAVI.day+(isAdmin()?'الرئيسية':'الشيفت')+(n?` <span class="nb">${ar(n)}</span>`:'');
+function rNavBadge(){const b=document.querySelector('#nav [data-t=day]');if(!b)return;const n=(canIP()?pendInsta().length:0)+(isAdmin()?instaRefs().length+recs().filter(r=>r.st==='wait').length+(ITEMS.some(i=>i.pend)?1:0)+openResps().length+ahOpen().length+xwLines().length:0);b.innerHTML=NAVI.day+(isAdmin()?'الرئيسية':'الشيفت')+(n?` <span class="nb">${ar(n)}</span>`:'');
   const ob=document.querySelector('#nav [data-t=orders]');if(ob){const m=S.servant?myResp().length+myReqs().length:0;ob.innerHTML=NAVI.orders+'الأوردرات'+(m?` <span class="nb">${ar(m)}</span>`:'')}}
 function render(){
   if(tab==='day'&&!isAdmin()&&!isLead())tab='sell';
   if(S.station&&STN[S.station])tab='st';else if(tab==='st')tab='sell';
+  // hot fix ٩ ديسمبر: الأبلكيشن لو اتحمّل من الأول (رجوع من صورة، أو الموبايل قفله) بيرجع لنفس التاب
+  try{if(tab!=='st')localStorage.setItem(KEY+'-tab',tab)}catch(e){}
   document.body.classList.toggle('stmode',tab==='st');
   document.body.classList.toggle('selling',tab==='sell'&&!q);
   document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.hidden=b.dataset.t==='day'&&!isAdmin()&&!isLead()});
@@ -669,6 +671,18 @@ function openSheet(h,lock){
 function ask(m,yes,no){const a=$('#ask');$('#askm').textContent=String(m).replace(/\s*دوس تاني( تبدأ)?\s*$/,'').replace(/\.\s*$/,'')||'متأكد؟';a.classList.add('on');
   const end=f=>{a.classList.remove('on');$('#asky').onclick=$('#askn').onclick=a.onclick=null;f&&f()};$('#asky').onclick=()=>end(yes);$('#askn').onclick=()=>end(no);a.onclick=e=>{if(e.target===a)end(no)}}
 // الزرار اللي كان محتاج دوستين: بيسأل الأول، ولو «أيوه» يكمّل كأنه اتداس تاني
+// hot fix ٩ ديسمبر: الصور (الفاتورة، التحويل) بتتفتح جوه الأبلكيشن بـ ✕، مش برة (كان الرجوع بيحمّل الأبلكيشن من الأول ويرجّع للبيع)
+const IVC={};
+function imgView(u){let o=$('#iv');if(!o){o=document.createElement('div');o.id='iv';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,14,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px';document.body.appendChild(o)}
+  const shut=()=>{o.remove();removeEventListener('popstate',pop)},pop=()=>shut();
+  o.innerHTML=`<button id="ivx" class="btn" aria-label="اقفل الصورة" style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;min-width:54px;min-height:54px;font-size:22px;background:#fff">✕</button><div id="ivb" style="color:#fff;text-align:center">بتحمّل الصورة…</div>`;
+  $('#ivx').onclick=shut;o.onclick=e=>{if(e.target===o)shut()};
+  const show=src=>{$('#ivb').innerHTML=`<img src="${src}" alt="الصورة" style="max-width:100%;max-height:calc(100vh - 110px);border-radius:10px;background:#fff;touch-action:pinch-zoom">`};
+  const fail=()=>{$('#ivb').innerHTML=`<p>مقدرتش أجيب الصورة دلوقتي (النت؟).</p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener" style="background:#fff">افتحها في Drive</a>`};
+  if(/^data:image\//.test(u))return show(u);if(IVC[u])return show(IVC[u]);
+  if(!S.api||!S.tok[S.servant])return fail();
+  fetch(S.api,{method:'POST',body:JSON.stringify({photo:{tok:S.tok[S.servant],by:S.servant,u}})}).then(r=>r.json()).then(j=>{if(!$('#iv'))return;if(j&&j.ok&&/^data:image\//.test(j.img)){IVC[u]=j.img;show(j.img)}else fail()}).catch(fail)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iv]');if(!t)return;e.preventDefault();e.stopPropagation();imgView(t.dataset.iv)},true);
 function confirmTap(b,m){ask(m,()=>{b.dataset.sure=1;b.click();delete b.dataset.sure})}
 function closeSheet(force){
   if(locked&&!force)return;
@@ -1762,7 +1776,7 @@ function recView(id){
   const img=r.img||r.url||'';
   openSheet(`<h2>${esc(r.sup)} <span class="tag ${r.st==='ok'?'ok':r.st==='no'?'':'cl'}">${RST[r.st]}</span></h2>
   <p class="mut">${new Date(r.t).toLocaleString('ar-EG')} · سجّلها ${esc(r.by)} · ${unpaid(r)?'<b>لسه ما اتدفعتش للمورد</b>':esc(r.payer)+' دفع <b>'+ar(r.paid)+' ج</b>'} (إجمالي الفاتورة ${ar(recTot(r))})<br>مفتاح الفاتورة في الحسابات: <b>${esc(recKey(r))}</b></p>
-  ${img?(img.startsWith('data:')?`<img src="${img}" style="width:100%;border-radius:10px">`:`<a class="btn" href="${esc(img)}" target="_blank" rel="noopener" style="display:block;text-align:center">افتح صورة الفاتورة</a>`):'<p class="mut">الصورة على الشيت.</p>'}
+  ${img?(img.startsWith('data:')?`<img src="${img}" style="width:100%;border-radius:10px">`:`<button class="btn" data-iv="${esc(img)}" style="width:100%">📷 افتح صورة الفاتورة</button>`):'<p class="mut">الصورة على الشيت.</p>'}
   <h3>الأصناف</h3>${r.lines.map((l,k)=>{const it=BY[l.b],cur=it&&!it.pend?it.p:0,sug=ruleP(l.c),pre=r.prices?.[l.b]??(cur&&cur>=sug?cur:sug);
     return `<div class="card" style="padding:8px 10px"><b>${esc(l.n)}</b>${l.nw?' <span class="tag cl">صنف جديد</span>':''}<div class="mut">${ar(l.q)} × ${ar(l.c)} ج شراء${l.nw?' · '+esc(l.s):''}${cur?' · بيتباع دلوقتي '+ar(cur):''} · بالقاعدة ${ar(sug)}${cur&&sug>cur?' <b style="color:var(--clay)">↑ السعر لازم يزيد</b>':''}</div>
     ${adm?`<label class="mut">سعر البيع<input class="inp" data-pp="${k}" inputmode="decimal" value="${pre}" style="text-align:center" ${can('items')?'':'readonly'}></label>`:r.prices?.[l.b]?`<div class="mut">سعر البيع: ${ar(r.prices[l.b])}</div>`:''}</div>`}).join('')}
@@ -1909,7 +1923,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const it={};L.forEach(s=>s.items.forEach(i=>{it[i.n]=(it[i.n]||0)+i.q}));
   const PI=pendInsta(),RW=recs().filter(r=>r.st==='wait').sort((a,b)=>a.t-b.t),RR=recs().filter(r=>r.st==='ok'&&!r.ref);
   const pi=pendItemsHTML(),rf=refundsHTML();
-  const instaHTML=PI.length?(canIP()?`<h3 style="color:var(--clay)">إنستا باي مستني تأكيدك (${ar(PI.length)})</h3><p class="mut">بص على حساب الإنستا باي. لو الفلوس وصلت دوس «وصلت»، والطلب يروح للتحضير.</p>${PI.map(s=>`<div class="stk" style="border-color:var(--clay)"><div class="stkh"><b>${esc(s.c||'من غير اسم')}</b><span>${ar(s.tot)} جنيه</span></div><div class="mut">${s.items.map(i=>ar(i.q)+' '+esc(i.n)).join('، ')}</div><div class="mut">${s.d&&s.d!==today()||!s.d&&dayOf(s.t)!==today()?new Date(s.t).toLocaleDateString('ar-EG')+' ':''}${tm(s.t)} · مع ${esc(s.by)}${s.no?' · رقم '+esc(s.no):''}${s.order?' · دفعة أوردر':''}</div>${s.img?`<img src="${s.img}" style="max-width:140px;border-radius:8px;margin-top:6px" alt="صورة التحويل">`:''}<div class="bar" style="margin-top:8px"><button class="btn ok" data-cf="${s.id}" style="flex:1;min-height:52px;font-size:18px">وصلت ✓</button>${s.img&&!s.order?`<button class="btn" data-rjx="${s.id}">ماوصلتش</button>`:`<button class="btn" data-del="${s.id}">ماوصلتش</button>`}</div>${s.img&&!s.order?`<p class="mut">اتسلّم بصورة التحويل. لو ماوصلش، الفلوس هتبقى على ${esc(s.by)} في «اتسلّم من غير فلوس».</p>`:''}</div>`).join('')}`
+  const instaHTML=PI.length?(canIP()?`<h3 style="color:var(--clay)">إنستا باي مستني تأكيدك (${ar(PI.length)})</h3><p class="mut">بص على حساب الإنستا باي. لو الفلوس وصلت دوس «وصلت»، والطلب يروح للتحضير.</p>${PI.map(s=>`<div class="stk" style="border-color:var(--clay)"><div class="stkh"><b>${esc(s.c||'من غير اسم')}</b><span>${ar(s.tot)} جنيه</span></div><div class="mut">${s.items.map(i=>ar(i.q)+' '+esc(i.n)).join('، ')}</div><div class="mut">${s.d&&s.d!==today()||!s.d&&dayOf(s.t)!==today()?new Date(s.t).toLocaleDateString('ar-EG')+' ':''}${tm(s.t)} · مع ${esc(s.by)}${s.no?' · رقم '+esc(s.no):''}${s.order?' · دفعة أوردر':''}</div>${s.img?(String(s.img).startsWith('data:')?`<img src="${s.img}" data-iv="${esc(s.img)}" style="max-width:140px;border-radius:8px;margin-top:6px;cursor:zoom-in" alt="صورة التحويل">`:`<button class="btn" data-iv="${esc(s.img)}" style="margin-top:6px">📷 صورة التحويل</button>`):''}<div class="bar" style="margin-top:8px"><button class="btn ok" data-cf="${s.id}" style="flex:1;min-height:52px;font-size:18px">وصلت ✓</button>${s.img&&!s.order?`<button class="btn" data-rjx="${s.id}">ماوصلتش</button>`:`<button class="btn" data-del="${s.id}">ماوصلتش</button>`}</div>${s.img&&!s.order?`<p class="mut">اتسلّم بصورة التحويل. لو ماوصلش، الفلوس هتبقى على ${esc(s.by)} في «اتسلّم من غير فلوس».</p>`:''}</div>`).join('')}`
     :`<div class="note">${ar(PI.length)} إنستا باي مستنيين تأكيد ${esc(S.users.find(u=>u.ip)?.n||'')}.</div>`):'';
   const IR=instaRefs(),OR=openResps(),XW=xwLines(),fl=floatOf(d);
   // فلوس لازم نرجّعها لعملاء: اتسجلت إنها هترجع إنستا باي. يوسف بيحوّلها، أو أي مسؤول يرجّعها كاش من الدرج
