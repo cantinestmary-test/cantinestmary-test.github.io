@@ -348,7 +348,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-09.1729';
+const APPV='2026-12-09.1752';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1871,7 +1871,7 @@ function recPane(){
 // مراجعة المسؤول: صورة الفاتورة، وسعر البيع المقترح بالقاعدة (سعر الشراء + ١٠٪ مقرّب لأعلى لأقرب ٥)
 function recView(id){
   const r=recs().find(x=>x.id===id);if(!r)return;const adm=isAdmin()&&r.st==='wait';
-  const img=r.img||r.url||'';
+  const img=r.img||(/^(https?:|data:)/.test(r.url||'')?r.url:'');
   openSheet(`<h2>${esc(r.sup)} <span class="tag ${r.st==='ok'?'ok':r.st==='no'?'':'cl'}">${RST[r.st]}</span></h2>
   <p class="mut">${new Date(r.t).toLocaleString('ar-EG')} · سجّلها ${esc(r.by)} · ${unpaid(r)?'<b>لسه ما اتدفعتش للمورد</b>':esc(r.payer)+' دفع <b>'+ar(r.paid)+' ج</b>'} (إجمالي الفاتورة ${ar(recTot(r))})<br>مفتاح الفاتورة في الحسابات: <b>${esc(recKey(r))}</b></p>
   ${img?(img.startsWith('data:')?`<img src="${img}" style="width:100%;border-radius:10px">`:`<button class="btn" data-iv="${esc(img)}" style="width:100%">📷 افتح صورة الفاتورة</button>`):(hasImg(r)?'<p class="mut">الصورة على الشيت.</p>':`<div class="note" style="color:var(--clay)"><b>🧾 الفاتورة ناقصة</b>${noImgWhy(r)?': '+esc(noImgWhy(r)):''}</div>${isAdmin()||r.by===S.servant?'<button class="btn cl" id="raddimg" style="width:100%;min-height:54px">📷 ضيف صورة الفاتورة</button><input type="file" accept="image/*" capture="environment" id="raddf" hidden>':''}`)}
