@@ -348,7 +348,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-09.1932';
+const APPV='2026-12-09.2028';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -983,26 +983,39 @@ $('#note').onclick=()=>{if(!S.servant)return toast('ادخل باسمك الأو
   openSheet(`<h2>💬 ملاحظة</h2><p class="mut">اكتب أو سجّل بصوتك أي حاجة: حاجة مش واضحة، غلط، فكرة. هتوصل ليوسف باسمك (${esc(S.servant)}) والشاشة «${esc(where)}».</p><textarea class="inp" id="ntx" placeholder="الملاحظة"></textarea><p></p>
   <button class="btn" id="nrec" style="width:100%;min-height:52px">🎤 سجّل بصوتك</button><div id="nrw" style="margin-top:8px"></div><p></p><button class="btn pri" id="nts" style="width:100%">ابعت</button>`);
   // جولة ٦: فويس نوت (لحد دقيقتين). الصوت بيتحفظ في Drive ويوسف بيسمعه من «الملاحظات»
-  let rec=null,aud='',tmr=0;const MAXS=120,mmss=x=>ar(Math.floor(x/60))+':'+ar(x%60).padStart(2,'٠');
-  const stopRec=()=>{try{if(rec&&rec.state==='recording')rec.stop()}catch(_){}};sheetBye=stopRec;
-  guard=()=>rec&&rec.state==='recording'?'لسه بتسجّل. تقفل من غير ما تبعت؟':aud||$('#ntx')?.value.trim()?'الملاحظة لسه مااتبعتش. تقفل؟':false;
-  $('#nrec').onclick=async()=>{if(rec&&rec.state==='recording'){stopRec();return}
+  // ٩ ديسمبر (آيفون ١٣ الفويس ماوصلش): ⏹ بيوقف التسجيل في أي حالة (الآيفون ساعات بيحطه «متوقف مؤقتاً»)، والعدّاد بيقف على طول،
+  // ولو الموبايل ماجهّزش الصوت في ثانيتين بناخد اللي اتسجّل لحد دلوقتي. و«ابعت» بيستنى الصوت يجهز (ولو لسه بيسجّل بيوقفه الأول)
+  let rec=null,aud='',tmr=0,C=[],st=null,mt='',wait=null,fin=null;const MAXS=120,mmss=x=>ar(Math.floor(x/60))+':'+ar(x%60).padStart(2,'٠');
+  const live=()=>rec&&rec.state!=='inactive';
+  const finish=()=>{if(!fin)return;const done=fin;fin=null;clearInterval(tmr);try{st&&st.getTracks().forEach(t=>t.stop())}catch(_){}
+    const b=new Blob(C,{type:(rec&&rec.mimeType)||mt||'audio/mp4'});
+    if(!b.size){if($('#nrec')){$('#nrec').textContent='🎤 سجّل بصوتك';$('#nrec').classList.remove('ok')}toast('التسجيل طلع فاضي، جرّب تاني',1);return done()}
+    const fr=new FileReader();fr.onerror=()=>{toast('مقدرتش أجهّز التسجيل، جرّب تاني',1);done()};
+    fr.onload=()=>{aud=String(fr.result);if(!/^data:audio\//.test(aud))aud=aud.replace(/^data:[^,]*,/,'data:'+(/webm|ogg/.test(b.type)?b.type.split(';')[0]:'audio/mp4')+';base64,');
+      if($('#nrw')){$('#nrw').innerHTML=`<audio controls src="${URL.createObjectURL(b)}" style="width:100%"></audio><button class="btn" id="nrdel" style="width:100%;margin-top:6px">امسح التسجيل</button>`;
+        $('#nrec').textContent='🎤 سجّل من الأول';$('#nrec').classList.remove('ok');$('#nrdel').onclick=()=>{aud='';$('#nrw').innerHTML=''}}done()};fr.readAsDataURL(b)};
+  const stopRec=()=>{if(wait)return wait;if(!live())return Promise.resolve();clearInterval(tmr);if($('#nrec'))$('#nrec').textContent='⏳ بجهّز التسجيل…';
+    wait=new Promise(res=>{fin=()=>{wait=null;res()};rec.onstop=finish;try{rec.requestData&&rec.state==='recording'&&rec.requestData()}catch(_){}try{rec.stop()}catch(_){}setTimeout(finish,2000)});return wait};
+  sheetBye=()=>{if(live()){fin=null;try{rec.stop()}catch(_){}}clearInterval(tmr);try{st&&st.getTracks().forEach(t=>t.stop())}catch(_){}};
+  guard=()=>live()?'لسه بتسجّل. تقفل من غير ما تبعت؟':aud||$('#ntx')?.value.trim()?'الملاحظة لسه مااتبعتش. تقفل؟':false;
+  $('#nrec').onclick=async()=>{if(wait)return;if(live()){stopRec();return}
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.MediaRecorder)return toast('الموبايل ده مايقدرش يسجّل صوت، اكتب الملاحظة',1);
-    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('المايك اترفض. اسمحله من إعدادات المتصفح وجرّب تاني',1)}
-    if(!$('#nrec')){st.getTracks().forEach(t=>t.stop());return}
-    const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-    const C=[];rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});const t0=Date.now();
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)C.push(e.data)};
-    rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tmr);if(!$('#nrw'))return;const b=new Blob(C,{type:rec.mimeType||mt||'audio/mp4'});
-      if(!b.size)return toast('التسجيل طلع فاضي، جرّب تاني',1);
-      const fr=new FileReader();fr.onload=()=>{aud=String(fr.result);if(!/^data:audio\//.test(aud))aud=aud.replace(/^data:[^,]*,/,'data:'+(/webm|ogg/.test(b.type)?b.type.split(';')[0]:'audio/mp4')+';base64,');if(!$('#nrw'))return;$('#nrw').innerHTML=`<audio controls src="${URL.createObjectURL(b)}" style="width:100%"></audio><button class="btn" id="nrdel" style="width:100%;margin-top:6px">امسح التسجيل</button>`;
-        $('#nrec').textContent='🎤 سجّل من الأول';$('#nrec').classList.remove('ok');$('#nrdel').onclick=()=>{aud='';$('#nrw').innerHTML=''}};fr.readAsDataURL(b)};
-    rec.start(1000);aud='';$('#nrw').innerHTML='';$('#nrec').classList.add('ok');
-    const tk=()=>{const x=Math.floor((Date.now()-t0)/1000);if($('#nrec'))$('#nrec').textContent='⏹ وقّف التسجيل ('+mmss(x)+')';if(x>=MAXS)stopRec()};tk();tmr=setInterval(tk,500)};
+    try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('المايك اترفض. اسمحله من إعدادات المتصفح وجرّب تاني',1)}
+    if(!$('#nrec')||!sheetOn()){st.getTracks().forEach(t=>t.stop());return}
+    mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+    C=[];try{rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:32000}:{})}catch(e){try{rec=new MediaRecorder(st)}catch(e2){st.getTracks().forEach(t=>t.stop());return toast('الموبايل ده مايقدرش يسجّل صوت، اكتب الملاحظة',1)}}
+    const t0=Date.now();rec.ondataavailable=e=>{if(e.data&&e.data.size)C.push(e.data)};
+    // لو المايك اتقفل من بره (مكالمة، الشاشة قفلت) ناخد اللي اتسجّل
+    st.getTracks().forEach(t=>t.onended=()=>{if(live())stopRec()});
+    try{rec.start(1000)}catch(e){st.getTracks().forEach(t=>t.stop());return toast('التسجيل مابدأش، جرّب تاني',1)}
+    aud='';$('#nrw').innerHTML='';$('#nrec').classList.add('ok');
+    const tk=()=>{if(!live()||wait)return clearInterval(tmr);const x=Math.floor((Date.now()-t0)/1000);if($('#nrec'))$('#nrec').textContent=(rec.state==='paused'?'⏸ التسجيل وقف، دوس عشان تحفظه':'⏹ وقّف التسجيل')+' ('+mmss(x)+')';if(x>=MAXS)stopRec()};tk();tmr=setInterval(tk,500)};
   setTimeout(()=>$('#ntx')?.focus(),200);
-  $('#nts').onclick=()=>{if(rec&&rec.state==='recording')return toast('وقّف التسجيل الأول',1);const m=$('#ntx').value.trim();if(!m&&!aud)return toast('اكتب الملاحظة أو سجّلها الأول',1);
+  $('#nts').onclick=async()=>{if($('#nts').disabled)return;
+    if(live()||wait){$('#nts').disabled=true;$('#nts').textContent='⏳ بجهّز التسجيل…';await stopRec();if(!$('#nts'))return;$('#nts').disabled=false;$('#nts').textContent='ابعت'}
+    const m=$('#ntx').value.trim();if(!m&&!aud)return toast('اكتب الملاحظة أو سجّلها الأول',1);
     if(aud&&aud.length>1500000)return toast('التسجيل كبير أوي، سجّل أقصر',1);if(aud&&(S.out||[]).some(o=>o.type==='note'&&o.data&&o.data.aud))return toast('فيه فويس قبله لسه مااتبعتش. استنى النت يرجع وابعت بعده',1);
-    queue('note',Object.assign({m,tab:where,v:APPV,dev:devName(),t:Date.now()},aud?{aud}:{}));closeSheet(true);toast('وصلت ✓ شكراً');if(isAdmin()&&S.api)setTimeout(()=>push().then(()=>setTimeout(pull,1500)).catch(()=>{}),300)}};
+    queue('note',Object.assign({m,tab:where,v:APPV,dev:devName(),t:Date.now()},aud?{aud}:{}));closeSheet(true);toast(aud?'الفويس وصل ✓ شكراً':'وصلت ✓ شكراً');if(isAdmin()&&S.api)setTimeout(()=>push().then(()=>setTimeout(pull,1500)).catch(()=>{}),300)}};
 const touch=()=>{if(S.servant){S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}};
 addEventListener('pointerdown',touch);
 setInterval(()=>{if(tab==='st'&&document.visibilityState==='visible')touch();if(S.servant&&Date.now()-(S.seen||0)>lockMin()*60000){const m=lockMin(),n=S.servant;closeSheet(true);login();if(S.users.some(u=>u.n===n&&u.on!==false))pinPad(n);toast('اتقفل لوحده بعد '+ar(m)+' دقايق من غير استخدام')}},30000);
