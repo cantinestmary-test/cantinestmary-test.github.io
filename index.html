@@ -371,7 +371,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-11.0127';
+const APPV='2026-12-11.0148';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -822,8 +822,8 @@ function goBack(){
   e.preventDefault();if(tab!=='sell'||sheetOn()||q)return;const n=Date.now(),a=Math.abs(dx);if(n-last>200){acc=0;lstep=0}last=n;
   if(lstep){if(a>pk)pk=a;if(a<mn)mn=a;if(n-lstep>120&&mn<pk*.5&&a>Math.max(mn*2.5,mn+6)){lstep=0;acc=0}else return}
   acc+=dx;if(Math.abs(acc)<40)return;lstep=n;pk=a;mn=a;const d=acc<0?1:-1;acc=0;deskStep(d)},{passive:false})}
-function deskStep(d){const B=[...document.querySelectorAll('#chips button')],i=B.findIndex(x=>x.classList.contains('on')),b=B[i+d];if(!b)return;b.click();
-  let f=$('#secf');if(!f){f=document.createElement('div');f.id='secf';f.setAttribute('aria-hidden','true');document.body.appendChild(f)}f.textContent=b.textContent;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+// ١١ ديسمبر ١:٣١ (يوسف): المربع اللي بيطلع باسم القسم في نص الشاشة مالوش لازمة على الماك، اتشال. الشريط فوق كفاية
+function deskStep(d){const B=[...document.querySelectorAll('#chips button')],i=B.findIndex(x=>x.classList.contains('on')),b=B[i+d];if(!b)return;b.click()}
 addEventListener('popstate',()=>{
   if(goBack()){exitArm=0;backTrap();return}
   exitArm=Date.now();toast('دوس رجوع تاني عشان تقفل الأبلكيشن',0,2500)});
