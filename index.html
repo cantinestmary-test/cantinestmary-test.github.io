@@ -58,6 +58,7 @@ body.stmode #nav{display:none}#pane a[data-tg],#pane a[data-unl]{color:var(--cla
 #live .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#live .row3 .btn{min-height:50px;padding:6px 4px;font-size:15px}#ltype{display:none;background:var(--bg);padding:18px max(4vw,14px);margin-top:auto;border-radius:18px 18px 0 0}#ltype .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#ltype .row3 .btn{min-height:50px;padding:6px 4px}#live.typ{background:#0009}#live.typ video,#live.typ .lbox,#live.typ .lbar{display:none}#live.typ #ltype{display:block}
 #live .lbar{background:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}#live #lmsg{margin:0 0 8px;font-weight:700;text-align:center;min-height:1.4em}
 .btn[data-gal]{width:100%}
+.isug{margin:6px 0 4px;max-height:min(60vh,520px);overflow:auto}.isug button{align-items:center}.isug button b{font-weight:700;flex:1}.isug button span{white-space:nowrap}.isug button.hi{background:#f6efe6}.isug button.mut{color:#8a7f76;justify-content:flex-start}
 .csug{display:none;border:1px solid var(--line,#e5ddd3);border-radius:12px;background:#fff;margin:4px 0 8px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}.csug.on{display:block}.csug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:12px 14px;min-height:48px;border:0;border-bottom:1px solid #f0e9e1;background:none;font:inherit;font-size:17px;color:inherit}.csug button:last-child{border-bottom:0}.csug button span{color:#8a7f76;font-size:15px}
 .ask{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.ask.on{display:flex}.ask .box{background:var(--bg,#fff);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px #0005}.ask p{font-size:18px;margin:0 0 14px}
 .big{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:30}.big.on{display:flex}
@@ -150,7 +151,7 @@ main{padding:10px max(4vw,12px);max-width:1240px;margin:auto}
 .phs{min-height:18px;margin-top:3px}
 .cnt{width:76px;text-align:center}
 .toast{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--olive);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;z-index:150;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
-.toast.on{opacity:1;transform:none}.toast.bad{background:#a33}
+.toast.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}.toast.bad{background:#a33}
 .note{background:var(--sand);border-radius:12px;padding:8px 12px;font-size:14px;margin:8px 0}
 h3{margin:14px 0 8px;font-size:18px}
 textarea.inp{min-height:150px;direction:rtl}
@@ -318,6 +319,7 @@ html,body,button,a,input,select,textarea,label,.st,.act{touch-action:manipulatio
 .sti{height:calc(var(--th,134px) - 50px)!important;background:#fff!important}
 .sti img{inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;object-fit:contain!important}
 .st b{font-size:12px!important;line-height:1.25!important;font-weight:600!important;padding:2px 7px 0!important;max-height:calc(2.5em + 2px)!important;color:#3a302a}
+.st b{-webkit-line-clamp:4!important;max-height:calc(5em + 2px)!important;font-size:11.5px!important;flex:none!important}.sti{height:max(44px,calc(var(--th,134px) - 50px - 2.5em))!important;flex:1 1 auto!important}
 .spr{padding:0 7px 5px!important}.spr .sp{font-size:14px!important;font-weight:800!important}.spr .sp small{font-size:10px!important}
 .spr .add{width:22px!important;height:22px!important;font-size:16px!important}
 .sc{padding:0 3px 3px!important}.sc button{width:28px!important;height:24px!important;font-size:15px!important}.sc span{font-size:12px!important}
@@ -371,7 +373,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-12.0937';
+const APPV='2026-12-12.1457';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -516,7 +518,9 @@ function seedNew(){if(!isSuper()||!S.tok[S.servant]||!BASE.length)return;S.sd=S.
 let BASE=[];
 function applyPupd(){Object.entries(S.pupd||{}).forEach(([b,v])=>{const it=BY[b];if(it){it.p=v.p;it.c=v.c;delete it.pend}})}
 let ITEMS=[],BY={},tab=(()=>{try{const t=localStorage.getItem(KEY+'-tab');return ['sell','orders','count','day'].includes(t)?t:'sell'}catch(e){return 'sell'}})(),sec='',q='',cart={},ord=null,camFor='sell';
-const toast=(m,bad,ms)=>{const t=$('#toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',ms||1800)};
+// يوسف ١٢ ديسمبر: الرسايل كانت بتختفي قبل ما حد يلحق يقراها. الحمرا ٦–١٢ ثانية على قد طولها، والعادية ٣ ثواني، ودوسة تقفلها
+const toastMs=(m,bad,ms)=>bad?Math.max(ms||0,Math.min(12000,Math.max(6000,String(m).length*90))):Math.max(ms||0,3000);
+const toast=(m,bad,ms)=>{const t=$('#toast');t.textContent=m;t.className='toast on'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',toastMs(m,bad,ms));t.onclick=()=>{clearTimeout(t._h);t.className='toast'}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const tm=ts=>new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
 const sold=b=>S.sales.reduce((a,s)=>a+(s.items.find(i=>i.b===b)?.q||0),0);
@@ -600,8 +604,8 @@ function rSell(){
   const SI=ITEMS.filter(i=>!i.pend&&!isRaw(i)),secs=[...new Set(SI.map(i=>i.s))];
   const groups=[{k:'',t:'الأكتر بيعاً',L:SI.filter(i=>FAV.includes(i.s))}].concat(secs.map(s=>({k:s,t:s,L:SI.filter(i=>i.s===s)})));
   if(q){
-    $('#main').innerHTML=searchBar('دوّر بالاسم أو الباركود')+topBar()+`<div class="sgrid" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))">${ITEMS.filter(i=>!i.pend&&!isRaw(i)&&match(i,q)).map(stile).join('')||`<p class="mut" style="grid-column:1/-1;font-size:17px">مفيش صنف بالاسم ده.</p>`}</div>${ITEMS.some(i=>!i.pend&&!isRaw(i)&&match(i,q))?'':`<button class="btn" id="snew" style="width:100%;margin-top:10px;min-height:52px">+ «${esc(q)}» ${isAdmin()?'سجّله صنف جديد':'مش متسجل؟ اطلب تسجيله من المسؤول'}</button>`}`;
-    bindSearch();bindTop();bindTiles();
+    $('#main').innerHTML=searchBar('دوّر بالاسم أو الباركود')+qSug()+topBar()+`<div class="sgrid" style="margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))">${ITEMS.filter(i=>!i.pend&&!isRaw(i)&&match(i,q)).map(stile).join('')||`<p class="mut" style="grid-column:1/-1;font-size:17px">مفيش صنف بالاسم ده.</p>`}</div>${ITEMS.some(i=>!i.pend&&!isRaw(i)&&match(i,q))?'':`<button class="btn" id="snew" style="width:100%;margin-top:10px;min-height:52px">+ «${esc(q)}» ${isAdmin()?'سجّله صنف جديد':'مش متسجل؟ اطلب تسجيله من المسؤول'}</button>`}`;
+    bindSearch();bindTop();bindTiles();bindQSug();
     // صنف جديد من غير سكان (جولة ٤): باركود مكتوب بالأرقام، أو اسم
     if($('#snew'))$('#snew').onclick=()=>{const d=digits(q),bc=/^\d{8,14}$/.test(d)&&!BY[d]?d:'',nm=bc?'':q.trim();newItem(bc||'R'+Date.now());if(nm)setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)};
     return;
@@ -652,10 +656,20 @@ let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(
 // خانات البحث بتترسم من جديد مع كل حرف: نرجّع اللي اتكتب بالظبط (بالمسافات) ومكان المؤشر، ومانرسمش وسط كتابة الكيبورد العربي/الياباني (composition)
 const caret=i=>({v:i.value,s:i.selectionStart,e:i.selectionEnd});
 const caretBack=(id,c)=>{const n=$('#'+id);if(!n)return;if(n.value!==c.v)n.value=c.v;n.focus();try{n.setSelectionRange(c.s,c.e)}catch(_){}};
+// جولة ١٢ ديسمبر (يوسف): وإنت بتكتب في البحث، لستة بالأسامي الكاملة + القسم + السعر تحت الخانة (زي الأوردرات)، والكروت تتفلتر تحتها.
+// Enter أو الدوس يضيف للعربية ويمسح البحث. الأسهم بتتنقل. المسؤول عنده «➕ صنف جديد» في آخر اللستة.
+let qSel=0;const qList=()=>q&&!/^\d{4,}$/.test(digits(q))?ITEMS.filter(i=>!i.pend&&!isRaw(i)&&match(i,q)).slice(0,8):[];
+function qSug(){const L=qList();if(qSel>=L.length)qSel=0;const nw=isAdmin()&&q&&!/^\d{4,}$/.test(digits(q));if(!L.length&&!nw)return '';
+  return `<div class="csug on isug" id="qS">${L.map((i,k)=>`<button type="button" data-qa="${esc(i.b)}" class="${k===qSel?'hi':''}"><b>${esc(i.n)}</b><span>${esc(i.s||'')} – <b style="font-weight:800;color:#3a302a">${ar(i.p)} ج</b></span></button>`).join('')}${nw?`<button type="button" data-qa="" class="mut">➕ صنف جديد: «${esc(q)}»</button>`:''}</div>`}
+function qPick(b){if(b){q='';qSel=0;add(b);render();setTimeout(()=>$('#q')?.focus(),30)}else{const nm=q.trim();q='';qSel=0;render();newItem('R'+Date.now());setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)}}
+function bindQSug(){document.querySelectorAll('#qS [data-qa]').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();qPick(x.dataset.qa)}))}
 function bindSearch(){
   const i=$('#q');
-  i.oninput=e=>{if(e&&e.isComposing)return;const c=caret(i);q=c.v.trim();render();caretBack('q',c)};i.oncompositionend=()=>i.oninput();
-  i.onkeydown=e=>{if(e.key==='Enter'){const v=digits(i.value);if(BY[v]||/^\d{8,14}$/.test(v)){q='';render();onCode(v)}}};
+  i.oninput=e=>{if(e&&e.isComposing)return;const c=caret(i);q=c.v.trim();qSel=0;render();caretBack('q',c)};i.oncompositionend=()=>i.oninput();
+  i.onkeydown=e=>{if(e.key==='Enter'){const v=digits(i.value);if(BY[v]||/^\d{8,14}$/.test(v)){q='';render();onCode(v);return}
+      if(tab==='sell'&&$('#qS')){const L=qList();if(L[qSel]){e.preventDefault();qPick(L[qSel].b)}}}
+    else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&tab==='sell'&&$('#qS')){const n=qList().length;if(!n)return;e.preventDefault();qSel=(qSel+(e.key==='ArrowDown'?1:n-1))%n;
+      document.querySelectorAll('#qS [data-qa]').forEach((x,k)=>x.classList.toggle('hi',k===qSel))}};
   $('#qx').onclick=()=>{q='';render()};
   $('#scan').onclick=()=>{camFor=tab;scanCam()};
 }
