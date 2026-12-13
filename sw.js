@@ -1,6 +1,6 @@
 // الأبلكيشن بيفتح من غير نت: الملفات الأساسية بتتخزن على الموبايل.
 // VER بيتغير مع كل نسخة جديدة، فالموبايل يعرف إن فيه تحديث ويسأل «دوس هنا».
-const VER = '2026-12-12.1619';
+const VER = '2026-12-13.1558';
 const CORE = 'core-' + VER, IMG = 'img-v1', FONT = 'font-v1';
 const FILES = ['./', 'index.html', 'items.json', 'zxing.min.js', 'logo.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
