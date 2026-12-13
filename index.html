@@ -58,7 +58,7 @@ body.stmode #nav{display:none}#pane a[data-tg],#pane a[data-unl]{color:var(--cla
 #live .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#live .row3 .btn{min-height:50px;padding:6px 4px;font-size:15px}#ltype{display:none;background:var(--bg);padding:18px max(4vw,14px);margin-top:auto;border-radius:18px 18px 0 0}#ltype .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#ltype .row3 .btn{min-height:50px;padding:6px 4px}#live.typ{background:#0009}#live.typ video,#live.typ .lbox,#live.typ .lbar{display:none}#live.typ #ltype{display:block}
 #live .lbar{background:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}#live #lmsg{margin:0 0 8px;font-weight:700;text-align:center;min-height:1.4em}
 .btn[data-gal]{width:100%}
-#ores .qgh{padding:5px 12px 3px;font-size:12px;font-weight:800;color:#6b4430;background:#f3ebe0;margin:0 -8px;position:sticky;top:0}
+#ores .qgh,#rres .qgh{padding:5px 12px 3px;font-size:12px;font-weight:800;color:#6b4430;background:#f3ebe0;margin:0 -8px;position:sticky;top:0}
 .csug.isug{margin:6px 0 4px;max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}.isug button.nw{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5ddd3;color:#6b4430;font-weight:700}.isug button{align-items:center}.isug button b{font-weight:700;flex:1}.isug button span{white-space:nowrap}.isug button.hi{background:#f6efe6}.isug button.mut{color:#8a7f76;justify-content:flex-start}.isug .qgh{padding:5px 12px 3px;font-size:12px;font-weight:800;color:#6b4430;background:#f3ebe0;border-top:1px solid #e5ddd3}.isug button.qcl{position:sticky;top:0;z-index:1;background:#faf6f0;border-bottom:1px solid #e5ddd3;font-size:13px;justify-content:center}
 .csug{display:none;border:1px solid var(--line,#e5ddd3);border-radius:12px;background:#fff;margin:4px 0 8px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}.csug.on{display:block}.csug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:12px 14px;min-height:48px;border:0;border-bottom:1px solid #f0e9e1;background:none;font:inherit;font-size:17px;color:inherit}.csug button:last-child{border-bottom:0}.csug button span{color:#8a7f76;font-size:15px}
 .ask{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.ask.on{display:flex}.ask .box{background:var(--bg,#fff);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px #0005}.ask p{font-size:18px;margin:0 0 14px}
@@ -344,12 +344,12 @@ body.desk .pane{border-radius:20px;max-height:92vh;width:min(600px,94vw)}
 @media (max-height:820px){body.desk .biglogo{width:110px;margin:0 auto 6px}}
 html:has(body.desk),body.desk{overscroll-behavior-x:none}
 #prt{display:none}
-@media print{@page{size:80mm auto;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#prt){display:none!important}
-#prt{display:block!important;width:66mm;margin:0 auto;padding:4mm 0 3mm;direction:rtl;font-family:Cairo,sans-serif;color:#000;font-size:12px;line-height:1.4}
-#prt .ph{text-align:center;border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px}#prt .ph b{font-size:15px}
-#prt table{width:100%;border-collapse:collapse}#prt td{padding:1px 0;vertical-align:top}#prt td:last-child{text-align:left;white-space:nowrap;padding-right:6px}
-#prt .pt{border-top:1px dashed #000;margin-top:3px;padding-top:3px;font-weight:800;font-size:14px;display:flex;justify-content:space-between}
-#prt .pr{display:flex;justify-content:space-between}#prt .pt small{font-weight:600;font-size:11px}#prt .pf{text-align:center;margin-top:5px;font-size:11px}}
+@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#prt){display:none!important}
+#prt{display:block!important;width:66mm;margin:0 auto;padding:4mm 0 3mm;direction:rtl;font-family:Cairo,sans-serif;color:#000;font-size:12px;line-height:1.4}}
+#prt .ph,#prtm .ph{text-align:center;border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px}#prt .ph b,#prtm .ph b{font-size:15px}
+#prt table,#prtm table{width:100%;border-collapse:collapse}#prt td,#prtm td{padding:1px 0;vertical-align:top}#prt td:last-child,#prtm td:last-child{text-align:left;white-space:nowrap;padding-right:6px}
+#prt .pt,#prtm .pt{border-top:1px dashed #000;margin-top:3px;padding-top:3px;font-weight:800;font-size:14px;display:flex;justify-content:space-between}
+#prt .pr,#prtm .pr{display:flex;justify-content:space-between}#prt .pt small,#prtm .pt small{font-weight:600;font-size:11px}#prt .pf,#prtm .pf{text-align:center;margin-top:5px;font-size:11px}
 .lastc{border:1.5px solid var(--line,#ddd);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fff}.lastc .ll{font-size:14px;color:var(--mut,#777)}
 </style>
 </head>
@@ -385,7 +385,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.2106';
+const APPV='2026-12-13.2131';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -756,7 +756,12 @@ const PRH=()=>'<div class="ph"><b>كانتين العذراء مريم</b></div>
 const prDT=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'})+' '+tm(t);
 // اسم الصنف على الإيصال: من غير المورد، ولو أطول من ٢٨ حرف يتقصّ (يوسف ١٣ ديسمبر: قصير وشيك)
 const prN=n=>{const x=waName(n);return x.length>28?x.slice(0,27).trim()+'…':x};
-function printHTML(h){let p=$('#prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=h;S.lastPrint=Date.now();setTimeout(()=>{try{window.print()}catch(e){toast('الطباعة مش شغالة على الجهاز ده',1)}},60)}
+function printHTML(h){let p=$('#prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=h;S.lastPrint=Date.now();
+  // ١٣ ديسمبر (يوسف): الورقة تتقص بعد آخر سطر. كروم مش بيفهم size:80mm auto، فبنقيس طول الإيصال ونحطه طول الصفحة
+  try{const m=document.createElement('div');m.id='prtm';m.style.cssText='position:absolute;left:-9999px;top:0;width:66mm;font-family:Cairo,sans-serif;font-size:12px;line-height:1.4;direction:rtl;padding:4mm 0 3mm;box-sizing:content-box';m.innerHTML=h;document.body.appendChild(m);
+    const mm=Math.ceil(m.getBoundingClientRect().height*25.4/96)+3;m.remove();let st=$('#prtpg');if(!st){st=document.createElement('style');st.id='prtpg';document.head.appendChild(st)}
+    st.textContent='@media print{@page{size:80mm '+mm+'mm;margin:0}}';p.dataset.mm=mm}catch(e){}
+  setTimeout(()=>{try{window.print()}catch(e){toast('الطباعة مش شغالة على الجهاز ده',1)}},60)}
 function saleRcpt(s,given){const svc=s.k==='svc',orig=svc?s.items.reduce((a,i)=>a+(i.op||i.p)*i.q,0):0;
   return PRH()+`<div class="pr"><span>رقم ${esc(s.no||'')}${s.c?' · '+esc(s.c):''}</span><span>${prDT(s.t)}</span></div>
   <table>${s.items.map(i=>`<tr><td>${i.q>1?ar(i.q)+' × ':''}${esc(prN(i.n))}</td><td>${ar(i.p*i.q)}</td></tr>`).join('')}</table>
@@ -2051,7 +2056,7 @@ function supField(id,val,ph){const L=allSups(),v=String(val||'').trim(),isNew=v&
 function bindSup(id){const sel=$('#'+id+'_s'),inp=$('#'+id);if(!sel||!inp)return;
   sel.onchange=()=>{if(sel.value==='__new'){inp.hidden=false;inp.value='';inp.focus()}else{inp.hidden=true;inp.value=sel.value}inp.dispatchEvent(new Event('input'));inp.dispatchEvent(new Event('change'))}}
 function recPane(){
-  const r=rd,res=r._q?ITEMS.filter(i=>match(i,r._q)).slice(0,6):[],secs=[...new Set(ITEMS.map(i=>i.s))];
+  const r=rd,res=r._q?qGrp(ITEMS.filter(i=>match(i,r._q))).slice(0,80):[],secs=[...new Set(ITEMS.map(i=>i.s))];
   const sups=[...new Set(LV('sups').concat(recs().map(x=>x.sup)))],newSup=r.sup.trim()&&!sups.includes(supNorm(r.sup));
   openSheet(`<h2>استلام بضاعة</h2>
   ${r._busy?`<div class="note" style="text-align:center;font-size:18px">بقرا الفاتورة… ممكن تاخد لحد دقيقة</div>`:''}
@@ -2062,7 +2067,7 @@ function recPane(){
   <label class="mut">تاريخ الفاتورة</label>${dateField('rdt',r.idt||addD(0),{past:1})}<p></p>
   <div class="bar"><input class="inp" id="rq" placeholder="ضيف صنف: اكتب اسمه" value="${esc(r._q)}"><button class="btn cl" id="rscan">📷</button></div>
   ${r._q?`<button class="btn" id="rnw" style="width:100%;margin:6px 0">+ «${esc(r._q)}» صنف جديد</button>`:''}
-  ${res.map(i=>`<div class="line res"><span class="nm">${esc(i.n)}</span><button class="qb" data-ra="${esc(i.b)}">+</button></div>`).join('')}
+  ${res.length?`<div id="rres" style="max-height:55vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:12px;padding:0 8px;margin-bottom:8px">${res.map((i,k)=>`${k===0||res[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<div class="line res"><span class="nm">${esc(i.n)}</span><button class="qb" data-ra="${esc(i.b)}">+</button></div>`).join('')}</div>`:''}
   <h3>الأصناف</h3>${r.lines.map((l,k)=>`<div class="card" style="padding:8px 10px"><div class="bar" style="justify-content:space-between">${l.nw?`<input class="inp" data-ln="${k}" placeholder="اسم الصنف الجديد بالحجم" value="${esc(l.n)}">`:`<b>${esc(l.n)}</b>`}${l.nw?`<button class="qb" data-lb="${k}" aria-label="صوّر الباركود">📷</button>`:''}<button class="qb" data-rx="${k}" aria-label="شيل">✕</button></div>
     ${l.raw&&l.raw!==l.n?`<div class="mut">مكتوب في الفاتورة: ${esc(l.raw)} · <a href="#" data-unl="${k}">مش هو؟</a></div>`:''}${l.nw?`<div class="bar" style="margin-top:6px"><input class="inp" data-lbc="${k}" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="الباركود لو عليه (اكتبه أو صوّره 📷)" value="${esc(l.b||'')}" style="flex:1"></div>`:''}
     ${l.nw?`<select class="inp" data-ls="${k}" style="margin-top:6px"><option value="">القسم؟</option>${secOpts(l._ns?'':l.s)}${secNew(l._ns)}</select><input class="inp" data-lsn="${k}" placeholder="اسم القسم الجديد" value="${l._ns?esc(l.s):''}" ${l._ns?'':'hidden'} style="margin-top:6px">`:''}
