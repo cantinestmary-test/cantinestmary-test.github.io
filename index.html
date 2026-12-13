@@ -385,7 +385,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.2131';
+const APPV='2026-12-14.0014';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -759,9 +759,13 @@ const prN=n=>{const x=waName(n);return x.length>28?x.slice(0,27).trim()+'…':x}
 function printHTML(h){let p=$('#prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=h;S.lastPrint=Date.now();
   // ١٣ ديسمبر (يوسف): الورقة تتقص بعد آخر سطر. كروم مش بيفهم size:80mm auto، فبنقيس طول الإيصال ونحطه طول الصفحة
   try{const m=document.createElement('div');m.id='prtm';m.style.cssText='position:absolute;left:-9999px;top:0;width:66mm;font-family:Cairo,sans-serif;font-size:12px;line-height:1.4;direction:rtl;padding:4mm 0 3mm;box-sizing:content-box';m.innerHTML=h;document.body.appendChild(m);
-    const mm=Math.ceil(m.getBoundingClientRect().height*25.4/96)+3;m.remove();let st=$('#prtpg');if(!st){st=document.createElement('style');st.id='prtpg';document.head.appendChild(st)}
+    const mm=Math.max(82,Math.ceil(m.getBoundingClientRect().height*25.4/96)+3);m.remove();let st=$('#prtpg');if(!st){st=document.createElement('style');st.id='prtpg';document.head.appendChild(st)}
     st.textContent='@media print{@page{size:80mm '+mm+'mm;margin:0}}';p.dataset.mm=mm}catch(e){}
-  setTimeout(()=>{try{window.print()}catch(e){toast('الطباعة مش شغالة على الجهاز ده',1)}},60)}
+  // ١٣ ديسمبر (يوسف): بعد «إلغاء» في شاشة الطباعة، كروم بيتجاهل window.print لثواني (٢ وبعدين ٤، ٨… لحد ٣٢ ثانية مع كل إلغاء).
+  // مش بنقدر نلفّ عليها، فلو شاشة الطباعة ما فتحتش بنقول كده بدل ما الزرار يبان بايظ
+  let opened=0;const bp=()=>{opened=1};window.addEventListener('beforeprint',bp,{once:true});
+  try{window.print()}catch(e){toast('الطباعة مش شغالة على الجهاز ده',1)}
+  setTimeout(()=>{window.removeEventListener('beforeprint',bp);if(!opened)toast('كروم وقّف الطباعة شوية علشان اتداس «إلغاء». استنى نص دقيقة ودوس اطبع تاني',1)},400)}
 function saleRcpt(s,given){const svc=s.k==='svc',orig=svc?s.items.reduce((a,i)=>a+(i.op||i.p)*i.q,0):0;
   return PRH()+`<div class="pr"><span>رقم ${esc(s.no||'')}${s.c?' · '+esc(s.c):''}</span><span>${prDT(s.t)}</span></div>
   <table>${s.items.map(i=>`<tr><td>${i.q>1?ar(i.q)+' × ':''}${esc(prN(i.n))}</td><td>${ar(i.p*i.q)}</td></tr>`).join('')}</table>
