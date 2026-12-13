@@ -345,11 +345,11 @@ body.desk .pane{border-radius:20px;max-height:92vh;width:min(600px,94vw)}
 html:has(body.desk),body.desk{overscroll-behavior-x:none}
 #prt{display:none}
 @media print{@page{size:80mm auto;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#prt){display:none!important}
-#prt{display:block!important;width:72mm;margin:0 auto;padding:2mm 0 6mm;direction:rtl;font-family:Cairo,sans-serif;color:#000;font-size:12.5px;line-height:1.45}
+#prt{display:block!important;width:66mm;margin:0 auto;padding:4mm 0 3mm;direction:rtl;font-family:Cairo,sans-serif;color:#000;font-size:12px;line-height:1.4}
 #prt .ph{text-align:center;border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px}#prt .ph b{font-size:15px}
 #prt table{width:100%;border-collapse:collapse}#prt td{padding:1px 0;vertical-align:top}#prt td:last-child{text-align:left;white-space:nowrap;padding-right:6px}
-#prt .pt{border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:800;font-size:15px;display:flex;justify-content:space-between}
-#prt .pr{display:flex;justify-content:space-between}#prt .pf{text-align:center;margin-top:8px;border-top:1px dashed #000;padding-top:4px}}
+#prt .pt{border-top:1px dashed #000;margin-top:3px;padding-top:3px;font-weight:800;font-size:14px;display:flex;justify-content:space-between}
+#prt .pr{display:flex;justify-content:space-between}#prt .pt small{font-weight:600;font-size:11px}#prt .pf{text-align:center;margin-top:5px;font-size:11px}}
 .lastc{border:1.5px solid var(--line,#ddd);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fff}.lastc .ll{font-size:14px;color:var(--mut,#777)}
 </style>
 </head>
@@ -385,7 +385,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.2047';
+const APPV='2026-12-13.2106';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -752,22 +752,24 @@ function onCode(b){b=normCode(b);
 const cartTotal=()=>Object.entries(cart).reduce((a,[b,n])=>a+BY[b].p*n,0);
 // جولة ١٣: فاتورة الماك الثابتة على جنب (نفس السلة cart، والدفع بنفس شاشة «الفاتورة»)
 // ===== طباعة الإيصال (جولة ١٤): Xprinter ٨٠ مم. الطابعة الافتراضية في كروم على الماك، والطباعة بـ window.print =====
-const PRH=()=>'<div class="ph"><b>كانتين كنيسة العذراء مريم</b><div>بيفرلي هيلز – الشيخ زايد</div></div>';
-const prDT=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'})+' – '+tm(t);
+const PRH=()=>'<div class="ph"><b>كانتين العذراء مريم</b></div>';
+const prDT=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'})+' '+tm(t);
+// اسم الصنف على الإيصال: من غير المورد، ولو أطول من ٢٨ حرف يتقصّ (يوسف ١٣ ديسمبر: قصير وشيك)
+const prN=n=>{const x=waName(n);return x.length>28?x.slice(0,27).trim()+'…':x};
 function printHTML(h){let p=$('#prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=h;S.lastPrint=Date.now();setTimeout(()=>{try{window.print()}catch(e){toast('الطباعة مش شغالة على الجهاز ده',1)}},60)}
 function saleRcpt(s,given){const svc=s.k==='svc',orig=svc?s.items.reduce((a,i)=>a+(i.op||i.p)*i.q,0):0;
-  return PRH()+`<div class="pr"><span>رقم ${esc(s.no||'')}</span><span>${prDT(s.t)}</span></div>${s.c?`<div>العميل: <b>${esc(s.c)}</b></div>`:''}<div>الخادم: ${esc(s.by)}</div>
-  <table>${s.items.map(i=>`<tr><td>${ar(i.q)} × ${esc(i.n)}${i.q>1?` <span>(${ar(i.p)})</span>`:''}</td><td>${ar(i.p*i.q)}</td></tr>`).join('')}</table>
-  ${svc?`<div class="pr" style="border-top:1px dashed #000;margin-top:4px"><span>قبل الخصم</span><span>${ar(orig)}</span></div><div class="pr"><span>خدمة ${ar(s.pct)}٪</span><span>− ${ar(orig-s.tot)}</span></div>`:''}
-  <div class="pt"><span>الإجمالي</span><span>${ar(s.tot)} ج</span></div><div class="pr"><span>الدفع</span><span>${s.m==='cash'?'كاش':'إنستا باي'}</span></div>
-  ${s.m==='cash'&&given>=s.tot&&given>0?`<div class="pr"><span>المدفوع</span><span>${ar(given)}</span></div><div class="pr"><span>الباقي</span><span>${ar(given-s.tot)}</span></div>`:''}
-  <div class="pf">شكراً، ربنا يباركك</div>`}
+  return PRH()+`<div class="pr"><span>رقم ${esc(s.no||'')}${s.c?' · '+esc(s.c):''}</span><span>${prDT(s.t)}</span></div>
+  <table>${s.items.map(i=>`<tr><td>${i.q>1?ar(i.q)+' × ':''}${esc(prN(i.n))}</td><td>${ar(i.p*i.q)}</td></tr>`).join('')}</table>
+  ${svc?`<div class="pr"><span>خصم خدمة ${ar(s.pct)}٪</span><span>− ${ar(orig-s.tot)}</span></div>`:''}
+  <div class="pt"><span>الإجمالي <small>(${s.m==='cash'?'كاش':'إنستا باي'})</small></span><span>${ar(s.tot)} ج</span></div>
+  ${s.m==='cash'&&given>s.tot?`<div class="pr"><span>دفع ${ar(given)}</span><span>الباقي ${ar(given-s.tot)}</span></div>`:''}
+  <div class="pf">شكراً</div>`}
 function printSale(s,given){if(!s||s.m==='order'||s.k==='host')return;printHTML(saleRcpt(s,given))}
 function orderRcpt(o){const L=o.lines.filter(l=>l.q-l.x>0);
   return PRH()+`<div style="text-align:center;font-weight:800">أوردر${o.atCost?' (بسعر الشراء)':''}</div><div class="pr"><span>${esc(o.c||'')}</span><span>${prDT(Date.now())}</span></div>${o.ph?`<div dir="ltr" style="text-align:right">${esc(phShow(o.ph))}</div>`:''}${o.dt?`<div>الاستلام: ${esc(whenD(o.dt))}</div>`:''}
-  <table>${L.map(l=>`<tr><td>${ar(l.q-l.x)} × ${esc(l.n)}${o.atCost&&l.op?` <span>(${ar(l.op)} − خصم = ${ar(l.p)})</span>`:''}${l.h>=l.q-l.x?' ✓':l.h?` (اتسلّم ${ar(l.h)})`:''}</td><td>${ar(lv(l))}</td></tr>`).join('')}</table>
+  <table>${L.map(l=>`<tr><td>${l.q-l.x>1?ar(l.q-l.x)+' × ':''}${esc(prN(l.n))}${o.atCost&&l.op?` <small>(${ar(l.op)}−${ar(l.op-l.p)})</small>`:''}${l.h>=l.q-l.x?' ✓':l.h?` (اتسلّم ${ar(l.h)})`:''}</td><td>${ar(lv(l))}</td></tr>`).join('')}</table>
   <div class="pt"><span>الإجمالي</span><span>${ar(oDue(o))} ج</span></div><div class="pr"><span>المدفوع</span><span>${ar(oPaid(o))}</span></div><div class="pr"><b>${oBal(o)>0?'الباقي عليه':oBal(o)<0?'ليه عندنا':'خالص'}</b><b>${oBal(o)?ar(Math.abs(oBal(o))):'✓'}</b></div>
-  <div class="pf">✓ = اتسلّم · شكراً، ربنا يباركك</div>`}
+  <div class="pf">✓ اتسلّم · شكراً</div>`}
 // آخر بيعة: بتظهر في الفاتورة الجانبية لحد ما تبدأ بيعة جديدة (أو ١٠ دقايق)
 function lastCard(){const L=S.last;if(!L||Date.now()-L.t>6e5)return'';const s=S.sales.find(x=>x.id===L.id);if(!s||s.m==='order')return'';
   return `<div class="lastc" id="lastc"><div class="bar" style="justify-content:space-between"><b>آخر بيعة · رقم ${esc(s.no||'')}</b><span class="ll">${tm(s.t)}</span></div>${s.c?`<div><b>${esc(s.c)}</b></div>`:''}
