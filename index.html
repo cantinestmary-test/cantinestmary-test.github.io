@@ -382,7 +382,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.1950';
+const APPV='2026-12-13.2010';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1745,7 +1745,7 @@ function rOrderPane(){
   ${cr>0?`<div class="note">العميل ليه رصيد ${ar(cr)} جنيه من أوردر قبل كده.</div>`:''}
   <div class="bar"><input class="inp" id="oq" placeholder="ضيف صنف: اكتب اسمه" value="${esc(o._q||'')}"><button class="btn cl" id="scan">📷</button></div>
   ${o._q&&!res.some(i=>i.n===o._q)?`<button class="btn" id="onew" style="width:100%;margin:6px 0">+ «${esc(o._q)}» مش متسجل؟ ${isAdmin()?'سجّله':'اطلب تسجيله من المسؤول'}</button>`:''}
-  ${res.length?`<div id="ores" style="max-height:55vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:12px;padding:0 8px;margin-bottom:8px">${res.map((i,k)=>`${k===0||res[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<div class="line res"><span class="nm">${esc(i.n)}</span><span class="am">${ar(i.p)}</span><button class="qb" data-a="${esc(i.b)}">+</button></div>`).join('')}</div>`:''}
+  ${res.length?`<div id="ores" style="max-height:55vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:12px;padding:0 8px;margin-bottom:8px">${res.map((i,k)=>`${k===0||res[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<div class="line res"><span class="nm">${esc(i.n)}${isOut(i)?' <span class="tag wt">مش موجود، هيتطلب من المورد</span>':''}</span><span class="am">${ar(i.p)}</span><button class="qb" data-a="${esc(i.b)}">+</button></div>`).join('')}</div>`:''}
   ${split?grp(all.filter(([l])=>dayOf(l.t)!==d),'طلبها قبل كده')+grp(all.filter(([l])=>dayOf(l.t)===d),'زودها النهارده'):'<h3>الأصناف</h3>'+(grp(all,'')||'<p class="mut">لسه مفيش.</p>')}
   ${isAdmin()||o.atCost?`<label class="mut" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="oat"${o.atCost?' checked':''}${isAdmin()?'':' disabled'}> بسعر الشراء (التكلفة، من غير الـ ١٠٪)${o.atCost?` · الخصم ${ar(o.lines.reduce((a,l)=>a+((l.op||l.p)-l.p)*(l.q-l.x),0))} ج`:''}</label>`:''}
   <div class="tot"><span>الإجمالي</span><span>${ar(due)} جنيه</span></div>${o.keep?`<p class="mut">منهم ${ar(o.keep)} ج اتسابوا للكانتين وقت الإلغاء.</p>`:''}
