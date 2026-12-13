@@ -58,6 +58,7 @@ body.stmode #nav{display:none}#pane a[data-tg],#pane a[data-unl]{color:var(--cla
 #live .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#live .row3 .btn{min-height:50px;padding:6px 4px;font-size:15px}#ltype{display:none;background:var(--bg);padding:18px max(4vw,14px);margin-top:auto;border-radius:18px 18px 0 0}#ltype .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#ltype .row3 .btn{min-height:50px;padding:6px 4px}#live.typ{background:#0009}#live.typ video,#live.typ .lbox,#live.typ .lbar{display:none}#live.typ #ltype{display:block}
 #live .lbar{background:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}#live #lmsg{margin:0 0 8px;font-weight:700;text-align:center;min-height:1.4em}
 .btn[data-gal]{width:100%}
+#ores .qgh{padding:5px 12px 3px;font-size:12px;font-weight:800;color:#6b4430;background:#f3ebe0;margin:0 -8px;position:sticky;top:0}
 .csug.isug{margin:6px 0 4px;max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}.isug button.nw{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5ddd3;color:#6b4430;font-weight:700}.isug button{align-items:center}.isug button b{font-weight:700;flex:1}.isug button span{white-space:nowrap}.isug button.hi{background:#f6efe6}.isug button.mut{color:#8a7f76;justify-content:flex-start}.isug .qgh{padding:5px 12px 3px;font-size:12px;font-weight:800;color:#6b4430;background:#f3ebe0;border-top:1px solid #e5ddd3}.isug button.qcl{position:sticky;top:0;z-index:1;background:#faf6f0;border-bottom:1px solid #e5ddd3;font-size:13px;justify-content:center}
 .csug{display:none;border:1px solid var(--line,#e5ddd3);border-radius:12px;background:#fff;margin:4px 0 8px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}.csug.on{display:block}.csug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:12px 14px;min-height:48px;border:0;border-bottom:1px solid #f0e9e1;background:none;font:inherit;font-size:17px;color:inherit}.csug button:last-child{border-bottom:0}.csug button span{color:#8a7f76;font-size:15px}
 .ask{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.ask.on{display:flex}.ask .box{background:var(--bg,#fff);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px #0005}.ask p{font-size:18px;margin:0 0 14px}
@@ -381,7 +382,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.1558';
+const APPV='2026-12-13.1950';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -684,14 +685,15 @@ let qSel=0,qHide=false;const qList=()=>q&&!/^\d{4,}$/.test(digits(q))?qGrp(ITEMS
 const qGrp=L=>{const O={};ITEMS.forEach(i=>{if(!(i.s in O))O[i.s]=Object.keys(O).length});return L.map((i,k)=>[i,k]).sort((a,b)=>(O[a[0].s]-O[b[0].s])||(a[1]-b[1])).map(x=>x[0])};
 function qSug(){if(qHide)return '';const L=qList();if(qSel>=L.length)qSel=0;const nw=isAdmin()&&q&&!/^\d{4,}$/.test(digits(q));if(!L.length&&!nw)return '';
   return `<div class="csug on isug" id="qS"><button type="button" class="mut qcl" id="qcl">✕ اقفل القايمة (الكلمة تفضل والكروت متفلترة)</button>${L.map((i,k)=>`${k===0||L[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<button type="button" data-qa="${esc(i.b)}" class="${k===qSel?'hi':''}"><b>${esc(i.n)}</b><span><b style="font-weight:800;color:#3a302a">${ar(i.p)} ج</b></span></button>`).join('')}${nw?`<button type="button" data-qa="" class="mut nw">➕ صنف جديد: «${esc(q)}»</button>`:''}</div>`}
-function qPick(b){qHide=false;if(b){q='';qSel=0;add(b);render();setTimeout(()=>$('#q')?.focus(),30)}else{const nm=q.trim();q='';qSel=0;render();newItem('R'+Date.now());setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)}}
+// ١٣ ديسمبر (يوسف): بعد ما تختار صنف من اللستة، الكلمة والفلتر يفضلوا (اللستة بس تتقفل). يتمسحوا بـ ✕ أو لما تمسح الكلمة. الكلمة بتبقى متعلّمة، فأي كتابة أو سكان جديد بيحل محلها
+function qPick(b){qHide=false;if(b){qSel=0;qHide=!!q;add(b);render();setTimeout(()=>{const i=$('#q');if(i){i.focus();try{i.select()}catch(e){}}},30)}else{const nm=q.trim();q='';qSel=0;render();newItem('R'+Date.now());setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)}}
 function bindQSug(){const B=$('#qS');if(B){const fit=()=>{const t=B.getBoundingClientRect().top;B.style.maxHeight=Math.max(180,innerHeight-t-14)+'px'};fit();const hi=B.querySelector('.hi');if(hi&&hi.scrollIntoView)hi.scrollIntoView({block:'nearest'})}document.querySelectorAll('#qS [data-qa]').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();qPick(x.dataset.qa)}));if($('#qcl'))$('#qcl').addEventListener('pointerdown',e=>{e.preventDefault();qClose()})}
 // يوسف ١٢ ديسمبر: يقفل القايمة والكلمة تفضل مكتوبة والكروت ورا متفلترة عليها. تدوس على خانة البحث أو تكتب = القايمة ترجع
 function qClose(){if(!$('#qS'))return false;qHide=true;render();return true}
 document.addEventListener('click',e=>{if(tab!=='sell'||!$('#qS'))return;if(e.target.closest('#qS,#q,#qx,.bar'))return;qHide=true;setTimeout(()=>{if($('#qS'))render()},0)},true);
 function bindSearch(){
   const i=$('#q');
-  i.onclick=()=>{if(qHide&&q){qHide=false;render();setTimeout(()=>$('#q')?.focus(),20)}};
+  i.onclick=()=>{if(qHide&&q){qHide=false;render();const j=$('#q');if(j){j.focus();try{j.select()}catch(e){}}}};
   i.oninput=e=>{if(e&&e.isComposing)return;const c=caret(i);q=c.v.trim();qSel=0;qHide=false;render();caretBack('q',c)};i.oncompositionend=()=>i.oninput();
   i.onkeydown=e=>{if(e.key==='Escape'&&tab==='sell'&&$('#qS')){e.preventDefault();e.stopPropagation();qClose();setTimeout(()=>$('#q')?.focus(),20);return}
     if(e.key==='Enter'){const v=digits(i.value);if(BY[v]||/^\d{8,14}$/.test(v)){q='';render();onCode(v);return}
@@ -1713,7 +1715,7 @@ function oPay(o,m,amt,img){const sid=Date.now();
   o.pays.push({sid,t:sid,m,amt,by:S.servant,ok:m==='insta'?0:1,img:img||'',...(ah?{ah}:{})});commit(o,1);return ah}
 function rOrderPane(){
   const o=normOrder(ord);if(o._orig==null){if(phE164(o.ph))o.ph=phE164(o.ph);o.wu=o.wu||'';o.tm=o.tm||'';o._orig=JSON.stringify(o)}
-  const res=o._q?ITEMS.filter(i=>!i.pend&&!isRaw(i)&&match(i,o._q)).slice(0,6):[],old=S.orders.some(x=>x.id===o.id),d=today();
+  const res=o._q?qGrp(ITEMS.filter(i=>!i.pend&&!isRaw(i)&&match(i,o._q))).slice(0,80):[],old=S.orders.some(x=>x.id===o.id),d=today();
   const bal=oBal(o),due=oDue(o),paid=oPaid(o),cr=credit(custKey(o));
   const readyAmt=Math.max(0,o.lines.reduce((a,l)=>a+l.p*l.a,0)+(o.keep||0)-paid);
   const oth=custKey(o)?S.orders.filter(x=>x.id!==o.id&&custKey(x)===custKey(o)&&!['اتسلّم','اتلغى'].includes(oSt(x))):[];
@@ -1743,7 +1745,7 @@ function rOrderPane(){
   ${cr>0?`<div class="note">العميل ليه رصيد ${ar(cr)} جنيه من أوردر قبل كده.</div>`:''}
   <div class="bar"><input class="inp" id="oq" placeholder="ضيف صنف: اكتب اسمه" value="${esc(o._q||'')}"><button class="btn cl" id="scan">📷</button></div>
   ${o._q&&!res.some(i=>i.n===o._q)?`<button class="btn" id="onew" style="width:100%;margin:6px 0">+ «${esc(o._q)}» مش متسجل؟ ${isAdmin()?'سجّله':'اطلب تسجيله من المسؤول'}</button>`:''}
-  ${res.map(i=>`<div class="line res"><span class="nm">${esc(i.n)}</span><span class="am">${ar(i.p)}</span><button class="qb" data-a="${esc(i.b)}">+</button></div>`).join('')}
+  ${res.length?`<div id="ores" style="max-height:55vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:12px;padding:0 8px;margin-bottom:8px">${res.map((i,k)=>`${k===0||res[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<div class="line res"><span class="nm">${esc(i.n)}</span><span class="am">${ar(i.p)}</span><button class="qb" data-a="${esc(i.b)}">+</button></div>`).join('')}</div>`:''}
   ${split?grp(all.filter(([l])=>dayOf(l.t)!==d),'طلبها قبل كده')+grp(all.filter(([l])=>dayOf(l.t)===d),'زودها النهارده'):'<h3>الأصناف</h3>'+(grp(all,'')||'<p class="mut">لسه مفيش.</p>')}
   ${isAdmin()||o.atCost?`<label class="mut" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="oat"${o.atCost?' checked':''}${isAdmin()?'':' disabled'}> بسعر الشراء (التكلفة، من غير الـ ١٠٪)${o.atCost?` · الخصم ${ar(o.lines.reduce((a,l)=>a+((l.op||l.p)-l.p)*(l.q-l.x),0))} ج`:''}</label>`:''}
   <div class="tot"><span>الإجمالي</span><span>${ar(due)} جنيه</span></div>${o.keep?`<p class="mut">منهم ${ar(o.keep)} ج اتسابوا للكانتين وقت الإلغاء.</p>`:''}
