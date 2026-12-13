@@ -377,12 +377,15 @@ html:has(body.desk),body.desk{overscroll-behavior-x:none}
 <script>
 {
 const $=s=>document.querySelector(s);
+// ١٣ ديسمبر (يوسف): كروم مايقترحش كلام اتكتب قبل كده في أي خانة في الأبلكيشن (الخانات بتتعمل كل شوية، فبنعلّمها أول ما تظهر)
+const noAC=r=>{(r.querySelectorAll?r:document).querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([autocomplete]),textarea:not([autocomplete])').forEach(x=>{x.setAttribute('autocomplete','off');x.setAttribute('autocorrect','off');if(!x.name)x.setAttribute('name','f'+Math.random().toString(36).slice(2,8))})};
+try{new MutationObserver(M=>M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input,textarea'))noAC(n.parentNode||document);else noAC(n)}}))).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>noAC(document))}catch(e){}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-13.2010';
+const APPV='2026-12-13.2047';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
