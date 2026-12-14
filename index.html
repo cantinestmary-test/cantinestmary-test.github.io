@@ -385,7 +385,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-14.0935';
+const APPV='2026-12-14.0955';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -2082,13 +2082,15 @@ function recPane(){
     <div class="row2" style="margin-top:6px"><label class="mut">العدد<input autocomplete="off" class="inp" data-lq="${k}" inputmode="numeric" value="${l.q||''}" style="text-align:center"></label><label class="mut">سعر الشراء للقطعة قبل الخصم<input autocomplete="off" class="inp" data-lc="${k}" inputmode="decimal" value="${l.c||''}" style="text-align:center"></label></div></div>`).join('')||'<p class="mut">لسه مفيش.</p>'}
   <div class="tot"><span>إجمالي الفاتورة</span><span id="rtot">${ar(recTot(r))} جنيه</span></div>
   <label class="mut">مين دفع من جيبه؟ (هترجعله)</label><select class="inp" id="rpy">${[...new Set(S.users.filter(u=>u.on!==false).map(u=>u.n).concat(LV('payers'),recs().map(x=>x.payer),r._pn?[]:[r.payer]).filter(n=>n&&n!=='لسه'&&n!=='__new'))].map(n=>`<option ${n===r.payer&&!r._pn?'selected':''}>${esc(n)}</option>`).join('')}<option value="لسه" ${unpaid(r)?'selected':''}>لسه ما اتدفعتش للمورد</option><option value="__new" ${r._pn?'selected':''}>➕ حد تاني</option></select><input class="inp" id="rpyn" placeholder="اسمه زي ما هيتكتب في الحسابات" value="${r._pn?esc(r.payer):''}" ${r._pn?'':'hidden'} style="margin-top:6px"><p></p>
-  ${unpaid(r)?'':`<label class="mut">اتدفع كام فعلاً (بعد الخصم)؟</label><input autocomplete="off" class="inp" id="rp" inputmode="decimal" value="${esc(r.paid)}" placeholder="المبلغ اللي اتدفع للمورد"><p></p>`}
+  ${unpaid(r)?'':`<label class="mut">اتدفع كام فعلاً (بعد الخصم)؟</label><div class="bar" style="gap:8px"><input autocomplete="off" class="inp" id="rp" inputmode="decimal" value="${esc(r.paid)}" placeholder="المبلغ اللي اتدفع للمورد" style="flex:1"><button class="btn" id="rpsame" type="button" style="white-space:nowrap">نفس الإجمالي</button></div><p></p>`}
   ${r.img?`<div class="row2"><button class="btn" id="rimg">📷 صوّر تاني</button>${galBtn('rfile')}</div>`:''}
   <input type="file" accept="image/*" capture="environment" id="rfile" hidden><p></p>
   <button class="btn pri" id="rsave" style="width:100%;min-height:54px">سجّل الاستلام</button>
   <p class="mut" id="rauto">${recAuto(Object.assign({},r,{st:'wait'}))?'✓ مورد معروف وبنفس الأسعار المتسجلة: البضاعة هتدخل المخزون وتتباع على طول. يوسف أو أبونا بيوافقوا على الفلوس بس.':'البضاعة هتدخل المخزون بس مش هتتباع ولا أسعارها تتغير لحد ما يوسف أو أبونا يوافقوا (عشان فيه صنف جديد أو سعر مختلف عن المتسجل أو مورد جديد).'}</p>`);
   guard=()=>!r._busy&&(r.lines.length>0||!!r.img);
   const keep=()=>{r.sup=$('#rs').value;r.inv=$('#rinv').value;if($('#rnoimg')){const w=$('#rnoimg').value,n=($('#rnoimgn').value||'').trim();r.noimgW=w;r.noimgN=n;r.noimg=w==='__o'?n:w?w+(n?': '+n:''):''}if($('#rp'))r.paid=$('#rp').value;r._pn=$('#rpy').value==='__new'?1:0;r.payer=r._pn?$('#rpyn').value.trim():$('#rpy').value};
+  // ١٤ ديسمبر (يوسف): دوسة واحدة تملا المبلغ بإجمالي الأصناف، ولو اتدفع غيره يتكتب بإيده
+  if($('#rpsame'))$('#rpsame').onclick=()=>{keep();const t=Math.round(recTot(r)*100)/100;if(!(t>0))return toast('ضيف الأصناف وأسعارها الأول',1);$('#rp').value=String(t);keep();toast('المبلغ = '+ar(t)+' ج')};
   bindSup('rs');$('#rs').oninput=keep;$('#rs').onchange=()=>{keep();const n=supNorm(r.sup);if(n!==r.sup){r.sup=n;$('#rs').value=n}$('#rsn').textContent=n&&!LV('sups').includes(n)&&!recs().some(x=>x.sup===n)?NEWSUP:''};bindDate('rdt',d=>{r.idt=d});$('#rinv').oninput=keep;if($('#rnoimg')){bindWhy('rnoimg','تفاصيل (اختياري)');if(r.noimgW==='__o'){$('#rnoimg').value='__o';$('#rnoimgn').placeholder='اكتب السبب (لازم)'}$('#rnoimgn').value=r.noimgN||'';$('#rnoimg').addEventListener('change',keep);$('#rnoimgn').oninput=keep}if($('#rp'))$('#rp').oninput=keep;$('#rpy').onchange=()=>{keep();recPane();if(r._pn&&$('#rpyn'))$('#rpyn').focus()};
   const rq=$('#rq');rq.oninput=e=>{if(e&&e.isComposing)return;const c=caret(rq);keep();r._q=c.v.trim();recPane();caretBack('rq',c)};rq.oncompositionend=()=>rq.oninput();
   document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{keep();r._q='';recAddCode(b.dataset.ra)});
