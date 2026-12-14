@@ -216,6 +216,7 @@ details.sec{border:1px solid var(--line)}
 .money .vs{font-size:12px;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 8px;display:inline-block}
 .money .split{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 6px;background:rgba(255,255,255,.2)}.money .split i{display:block}
 .money .leg{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.money .drw{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:12.5px;margin:10px 0 4px;padding:7px 10px;border-radius:10px;background:var(--sand,#EFE6DC);border:1px dashed var(--line,#ddd)}
 .spark{margin-top:8px;height:34px;display:flex;align-items:flex-end;gap:3px}.spark i{flex:1;background:rgba(255,255,255,.45);border-radius:3px 3px 0 0}
 .hh{font-size:16px;font-weight:900;color:var(--esp);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.hh span{font-size:12px;color:var(--mut);font-weight:700}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -385,7 +386,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-14.1230';
+const APPV='2026-12-14.1848';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -396,7 +397,7 @@ const HOSTS={live:'cantinestmary.github.io',test:'cantinestmary-test.github.io'}
 const WRONGHOST=Object.values(HOSTS).includes(location.hostname)&&location.hostname!==HOSTS[ENV];
 const LIVE=!WRONGHOST&&location.hostname===HOSTS[ENV];
 // جولة ٩ بند ١٠: بيانات الديمو القديمة على الجهاز ماتمسكش النسخة الحقيقية أو التجربة (يوسف ٨ ديسمبر: الماك كان بيقارن الرقم بالديمو ومش بيكلّم الشيت)
-if(LIVE&&S.demo){try{localStorage.removeItem(KEY)}catch(e){}location.reload();throw new Error('demo data cleared')}
+if(LIVE&&S.demo){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-items')}catch(e){}location.reload();throw new Error('demo data cleared')}
 if(LIVE)S.api=TEST?TEST_API:LIVE_API;
 if(WRONGHOST){S.api='';document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font:600 20px Cairo,sans-serif;color:#8E5025">النسخة دي اتنزلت في المكان الغلط، ومش هتبعت أي حاجة للشيت.<br><br>ماتستخدمهاش، وكلّم يوسف.</div>';throw new Error('wrong host: '+ENV)}
 // السيرفر رفض لأن النسخة والشيت مش من نفس البيئة: شريط أحمر ثابت، ومفيش حاجة بتتكتب
@@ -503,6 +504,8 @@ async function pull2(){const t0=Date.now();
     if(j.queue)mergeQ(j.queue);
     if('shift' in j&&!OUT().some(o=>o.type==='shift'))S.shift=j.shift?{...j.shift,d:today()}:null;
     if(j.items.length){const ph={};BASE.forEach(i=>ph[i.b]=i.i);if(j.pics){const keep={};OUT().filter(o=>o.type==='pic'||o.type==='picok').forEach(o=>{const b=o.data.b;if(S.pics&&S.pics[b])keep[b]=S.pics[b]});S.pics={...j.pics,...keep}}ITEMS=j.items.map(i=>({...i,i:picU(i.b)||ph[i.b]||i.i||''}));BY={};ITEMS.forEach(i=>BY[i.b]=i);
+      // ١٤ ديسمبر: آخر قايمة أصناف من الشيت تتحفظ، عشان بعد التحديث الكارت مايفقدش الأصناف الجديدة والأسعار ماترجعش قديمة لحد ما الشيت يرد
+      try{localStorage.setItem(KEY+'-items',JSON.stringify(j.items))}catch(e){}
       const po=new Set(OUT().filter(o=>o.type==='item').map(o=>o.data.b)),pu=new Set(OUT().filter(o=>o.type==='iupd').map(o=>o.data.b));
       S.extra=(S.extra||[]).filter(i=>po.has(i.b));S.extra.forEach(i=>{if(!BY[i.b]){ITEMS.push(i);BY[i.b]=i}});
       S.pupd=Object.fromEntries(Object.entries(S.pupd||{}).filter(([b])=>pu.has(b)));applyPupd();seedNew()}
@@ -1163,7 +1166,7 @@ $('#who').onclick=()=>{if(!S.servant)return login();openSheet(`<h2>${esc(S.serva
     closeSheet(true);login()};
   if($('#cpin'))$('#cpin').onclick=()=>newPin(false);
   if($('#wipe'))$('#wipe').onclick=()=>{if(S.api&&S.out.some(o=>o.type!=='logout'))return toast('فيه '+ar(S.out.length)+' حاجة لسه ماترفعتش للشيت. استنى النت الأول',1);
-    ask('هيتشال كل اللي على الموبايل ده، وكل واحد هيدخل تاني برقمه والنت شغال. أكمّل؟',()=>{localStorage.removeItem(KEY);location.reload()})}};
+    ask('هيتشال كل اللي على الموبايل ده، وكل واحد هيدخل تاني برقمه والنت شغال. أكمّل؟',()=>{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-items');location.reload()})}};
 // 💬 ملاحظة: أي حد يكتب كومنت، ويوصل للمطوّر بالاسم والشاشة والوقت (جولة ٤)
 $('#note').onclick=()=>{if(!S.servant)return toast('ادخل باسمك الأول',1);const TN={sell:'البيع',orders:'الأوردرات',count:'المخزون',day:'الرئيسية',st:'المحطة'},where=sheetOn()?($('#pane h2')?.textContent||'').slice(0,40):TN[tab]||tab;
   if(sheetOn()&&guard&&guard())return toast('احفظ الشاشة اللي مفتوحة الأول، وبعدين اكتب الملاحظة',1);
@@ -2415,7 +2418,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const now=new Date(),hr=now.getHours(),qn=typeof qWait==='function'?qWait().length:0,lead=S.shift&&S.shift.d===d?S.shift.n:'';
   const who=/^أبونا/.test(S.servant)?'أبونا':S.servant.split(' ')[0];
   const pulse=[nNeed?ar(nNeed)+(nNeed===1?' حاجة مستنياك':nNeed<11?' حاجات مستنياك':' حاجة مستنياك'):'مفيش حاجة مستنياك ✓',qn?'الدور فيه '+ar(qn):'',lead?esc(lead)+' '+gw(lead,'مسؤول','مسؤولة')+' الشيفت':''].filter(Boolean).join(' · ');
-  const tot=sum(s=>!s.r),csh=sum(s=>s.m==='cash'&&!s.r),ins=sum(s=>s.m==='insta'&&!s.r),rfd=-sum(s=>s.r),DO=drOpen(),drw=DO?drCalc(DO).exp:null;
+  const tot=sum(s=>!s.r),csh=sum(s=>s.m==='cash'&&!s.r),ins=sum(s=>s.m==='insta'&&!s.r),rfd=-sum(s=>s.r),DO=drOpen(),drw=DO?drCalc(DO).exp:null;const cshO=sum(s=>s.m==='cash'&&s.ah&&!s.r);
   // المقارنة بامبارح لحد نفس الساعة
   const yd=(()=>{const x=new Date(now.getTime()-864e5);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()})(),tod=t=>{const x=new Date(t);return x.getHours()*60+x.getMinutes()},nm=tod(now);
   const yTot=allSales().filter(s=>s.d===yd&&!s.r&&s.k!=='lpay'&&tod(s.t)<=nm).reduce((a,s)=>a+s.tot,0),vs=yTot>0&&tot>0?Math.round((tot-yTot)/yTot*100):null;
@@ -2428,7 +2431,9 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const HOME=`<div class="hero"><div class="hi">${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})} · ${tm(now.getTime())}</div><div class="hi2">${hr<12?'صباح الخير':'مساء الخير'} يا ${esc(who)}</div><div class="pulse"><span class="dot ${nNeed?'':'ok'}"></span><span>${pulse}</span></div></div>
   <div class="money"><div class="l">مبيعات النهارده لحد دلوقتي</div><div class="mbig">${ar(tot)} <small>جنيه</small></div>${vs!=null?`<span class="vs">${vs>=0?'▲':'▼'} ${ar(Math.abs(vs))}٪ عن امبارح لحد نفس الساعة</span>`:''}
    <div class="split"><i style="width:${tot?Math.round(csh/tot*100):0}%;background:#fff"></i><i style="width:${tot?Math.round(ins/tot*100):0}%;background:var(--peach)"></i></div>
-   <div class="leg"><span>كاش ${ar(csh)}${drw!=null?' · الدرج المفتوح متوقع '+ar(drw):' · الدرج مقفول'}</span><span>إنستا ${ar(ins)}</span></div>
+   <div class="leg"><span>كاش ${ar(csh)}</span><span>إنستا ${ar(ins)}</span></div>
+   <!-- ١٤ ديسمبر (يوسف): الدرج في حتة لوحده، عشان «كاش ٤٬٢٦٠ · الدرج مقفول» كانت بتتقري كأن الدرج فيه الفلوس -->
+   <div class="drw"><span>🗄️ ${DO?'الدرج مفتوح · المفروض فيه دلوقتي <b>'+ar(drw)+' ج</b>':'الدرج مقفول'}</span>${cshO?`<span>كاش برة الدرج (اتقبض والدرج مقفول): <b>${ar(cshO)} ج</b></span>`:''}</div>
    <div class="spark" aria-hidden="true">${HB.map(v=>`<i style="height:${Math.max(4,Math.round(v/hm*100))}%"></i>`).join('')}</div>
    <div class="leg" style="margin-top:6px"><span>${ar(L.filter(s=>s.m!=='order'&&s.m!=='host'&&s.m!=='waste'&&!s.r).length)} بيعة${rfd?' · مرتجع '+ar(rfd)+' ج':''}</span><span>البيع بالساعة: ${hh(h0)} لـ ${hh(h1)}</span></div></div>
   <div class="hh">محتاجاك <span>${NN.length?'دوس على أي واحدة':''}</span></div>
@@ -2459,7 +2464,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   if($('#mypin'))$('#mypin').onclick=()=>newPin(false);
   bindDrawer();bindShift();
   const two=(id,f)=>{const b=$(id);if(!b)return;b.onclick=()=>{if(!b.dataset.sure){return confirmTap(b,'هيمسح كل اللي على الموبايل ده. دوس تاني')}f()}};
-  two('#dml',loadDemo);two('#dmx',()=>{localStorage.removeItem(KEY);location.reload()});
+  two('#dml',loadDemo);two('#dmx',()=>{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-items');location.reload()});
   const irFind=k=>{const [a,sid]=k.split('|');if(a[0]==='o'){const o=S.orders.find(x=>x.id==a.slice(1));const r=o&&(o.refs||[]).find(x=>x.sid==sid);return r?{o,r,amt:r.amt}:null}const s=allSales().find(x=>x.id==sid);return s?{s,amt:-s.tot}:null};
   document.querySelectorAll('[data-lpc],[data-lpi]').forEach(b=>b.onclick=()=>laterPay(b.dataset.lpc||b.dataset.lpi,b.dataset.lpc?'cash':'insta',b));
   document.querySelectorAll('[data-irf],[data-irc]').forEach(b=>b.onclick=()=>{const cash=!!b.dataset.irc,x=irFind(b.dataset.irf||b.dataset.irc);if(!x)return;
@@ -2707,7 +2712,9 @@ if(LIVE&&'serviceWorker' in navigator){
   }).catch(e=>logErr('sw: '+(e&&e.message||e),'sw'));
 }
 addEventListener('pagehide',()=>save());addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
-fetch('items.json').then(r=>r.json()).then(d=>{fixNames();BASE=d;ITEMS=d.map(i=>picU(i.b)?{...i,i:picU(i.b)}:i).concat(S.extra||[]);d.forEach(i=>BY[i.b]=i);ITEMS.forEach(i=>BY[i.b]=i);applyPupd();
+fetch('items.json').then(r=>r.json()).then(d=>{fixNames();BASE=d;const SI=(()=>{try{const x=JSON.parse(localStorage.getItem(KEY+'-items')||'null');return Array.isArray(x)&&x.length?x:null}catch(e){return null}})();
+  if(SI){const ph={};d.forEach(i=>ph[i.b]=i.i);ITEMS=SI.map(i=>({...i,i:picU(i.b)||ph[i.b]||i.i||''}));ITEMS.forEach(i=>BY[i.b]=i);(S.extra||[]).forEach(i=>{if(!BY[i.b]){ITEMS.push(i);BY[i.b]=i}})}
+  else{ITEMS=d.map(i=>picU(i.b)?{...i,i:picU(i.b)}:i).concat(S.extra||[]);d.forEach(i=>BY[i.b]=i);ITEMS.forEach(i=>BY[i.b]=i)}applyPupd();
   if(!Object.keys(cart).length&&S.cart){cart=Object.fromEntries(Object.entries(S.cart).filter(([b,n])=>BY[b]&&n>0));if(!custName)custName=S.cn||''}render();syncPill();pull().then(push);if(!S.servant||Date.now()-(S.seen||0)>lockMin()*60000)login()}).catch(()=>{$('#main').innerHTML='<p>مقدرتش أحمّل الأصناف. اقفل الصفحة وافتحها تاني.</p>'});
 }
 </script>
