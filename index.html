@@ -216,7 +216,8 @@ details.sec{border:1px solid var(--line)}
 .money .vs{font-size:12px;background:rgba(255,255,255,.18);border-radius:10px;padding:1px 8px;display:inline-block}
 .money .split{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 6px;background:rgba(255,255,255,.2)}.money .split i{display:block}
 .money .leg{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
-.money .drw{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:12.5px;margin:10px 0 4px;padding:7px 10px;border-radius:10px;background:var(--sand,#EFE6DC);border:1px dashed var(--line,#ddd)}
+.money .pm{display:flex;gap:8px;margin:8px 0 2px}.money .pm>div{flex:1;background:var(--sand,#EFE6DC);border-radius:10px;padding:6px 10px}.money .pm span{display:block;font-size:12px;color:var(--mut)!important}.money .pm b{font-size:19px;font-weight:800}
+.money .drw{margin:8px 0 4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);font-size:13px}.money .drw .dh{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:2px}.money .drw .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:#EDE8E1;color:var(--mut)!important}.money .drw .pill.on{background:#E3EED6;color:#4E6B2E!important}.money .drw .r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed var(--line,#e5ddd3)}.money .drw .r b{font-weight:800}
 .spark{margin-top:8px;height:34px;display:flex;align-items:flex-end;gap:3px}.spark i{flex:1;background:rgba(255,255,255,.45);border-radius:3px 3px 0 0}
 .hh{font-size:16px;font-weight:900;color:var(--esp);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.hh span{font-size:12px;color:var(--mut);font-weight:700}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -327,7 +328,7 @@ html,body,button,a,input,select,textarea,label,.st,.act{touch-action:manipulatio
 .sc{padding:0 3px 3px!important}.sc button{width:28px!important;height:24px!important;font-size:15px!important}.sc span{font-size:12px!important}
 
 /* جولة ١٣ (١٠ ديسمبر): شاشة الماك/اللابتوب. الفاتورة ثابتة على جنب، والقسم كله بيتمرر لتحت، والنوافذ في نص الشاشة. الموبايل زي ما هو */
-#dcart{display:none}
+#dcart{display:none}#dqbar{display:none}body.desk.sellv #dqbar{display:block;position:fixed;inset-inline-end:14px;width:350px;z-index:4;overflow-x:auto;scrollbar-width:thin}body.desk.sellv #dqbar:empty{display:none}#dqbar .qchips{margin:0!important}#dqbar .qon{display:none}#dqbar [data-qsw]{min-height:32px!important;font-size:14px;padding:0 10px!important;flex:none}
 body.desk.selling{overflow:auto}
 body.desk.sellv main{max-width:none;margin:0;margin-inline-end:376px;padding-inline:20px}
 body.desk.sellv #till{display:none!important}
@@ -386,7 +387,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-14.1848';
+const APPV='2026-12-14.1939';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -455,7 +456,7 @@ function qNextLoad(){const M=qMine();if(S.qcarts)Object.keys(S.qcarts).forEach(k
 const QCOL=[['#2F7D6D','#E1F0EC'],['#B4572E','#F7E3D8'],['#3E6CA8','#E0E9F5'],['#8A5BA8','#EEE3F5'],['#8C6D12','#F4ECD2'],['#B04A6B','#F6E0E8']];
 const qShort=n=>{n=String(n||'');return n.length>14?n.slice(0,13).trim()+'…':n};
 const qCol=x=>{const k=+x.n>0?+x.n:[...String(x.id)].reduce((a,c)=>a+c.charCodeAt(0),0);return QCOL[k%QCOL.length]};
-const qChips=()=>{const M=qMine(),c=qCur();return M.length>1||M.length&&!c?`<div class="qchips" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${M.map(x=>{const[f,b]=qCol(x),on=c&&c.id===x.id;return `<button class="btn" data-qsw="${esc(x.id)}" style="min-height:36px;padding:0 12px;white-space:nowrap;background:${on?f:b};color:${on?'#fff':f};border:2px solid ${f};font-weight:800">رقم ${qNum(x)}${x.c?' – '+esc(qShort(x.c)):''}${(S.qcarts||{})[x.id]?' 🛒':''}</button>`}).join('')}</div>`:''};
+const qChips=()=>{const M=qMine(),c=qCur();return M.length>1||M.length&&!c?`<div class="qchips" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${M.map(x=>{const[f,b]=qCol(x),on=c&&c.id===x.id;return `<button class="btn${on?' qon':''}" data-qsw="${esc(x.id)}" style="min-height:36px;padding:0 12px;white-space:nowrap;background:${on?f:b};color:${on?'#fff':f};border:2px solid ${f};font-weight:800">رقم ${qNum(x)}${x.c?' – '+esc(qShort(x.c)):''}${(S.qcarts||{})[x.id]?' 🛒':''}</button>`}).join('')}</div>`:''};
 // جولة ١٥ (يوسف ١٤ ديسمبر): آخرك ٣ أرقام معاك في نفس الوقت
 const QMAX=3;
 function qOp(x,act,extra){if(act==='call'&&qMine().length>=QMAX&&!qMine().some(y=>y.id===x.id)){toast('معاك '+ar(QMAX)+' أرقام. خلّص واحد الأول، وبعدين نادي الجاي',1,4000);return}const was=x.c,cur=qCur(),isCur=!!cur&&cur.id===x.id,end=['done','drop','back'].includes(act);
@@ -797,11 +798,14 @@ function lastCard(){const L=S.last;if(!L||Date.now()-L.t>6e5)return'';const s=S.
   <div class="ll">${s.items.map(i=>ar(i.q)+' '+esc(i.n)).join('، ')}</div>
   <div class="bar" style="justify-content:space-between;margin-top:4px"><b>${s.k==='host'?'ضيافة بقيمة '+ar(s.val):ar(s.tot)+' ج · '+mName(s)}</b>${s.m==='cash'&&L.given>s.tot?`<span>دفع ${ar(L.given)} · <b style="color:var(--clay)">الباقي ${ar(L.given-s.tot)}</b></span>`:''}</div>
   ${s.k==='host'?'':`<button class="btn" id="lprint" style="width:100%;margin-top:8px">🖨️ اطبع الإيصال</button>`}</div>`}
-function rDcart(){const d=$('#dcart');if(!d)return;if(!document.body.classList.contains('sellv')){d.innerHTML='';return}
+function rDcart(){const d=$('#dcart');if(!d)return;if(!document.body.classList.contains('sellv')){d.innerHTML='';if($('#dqbar'))$('#dqbar').innerHTML='';return}
   // ١٤ ديسمبر (يوسف): الفاتورة الجانبية ثابتة تحت التابات، ماتنزلش لما شريط الحالة (#sync) يكبر
-  const h=$('#nav')||document.querySelector('header');d.style.setProperty('--dtop',Math.round((h?h.getBoundingClientRect().bottom:130)+12)+'px');
+  const h=$('#nav')||document.querySelector('header'),top0=Math.round((h?h.getBoundingClientRect().bottom:130)+12);
+  // ١٤ ديسمبر (يوسف): أرقام الدور برة الفاتورة، صف واحد فوقها، عشان ماتاكلش مكان الأصناف
+  let qb=$('#dqbar');if(!qb){qb=document.createElement('div');qb.id='dqbar';document.body.appendChild(qb)}const ch=qChips();qb.innerHTML=ch;qb.style.top=top0+'px';
+  qb.querySelectorAll('[data-qsw]').forEach(b=>b.onclick=()=>qSwitch(b.dataset.qsw));d.style.setProperty('--dtop',(top0+(ch?qb.offsetHeight+8:0))+'px');
   const E=Object.entries(cart).filter(([b])=>BY[b]).reverse(),n=E.reduce((a,[,x])=>a+x,0);
-  const qm=qCur(),qc=qm?qCol(qm):null;d.style.borderInlineStart=qc?'6px solid '+qc[0]:'';d.innerHTML=qChips()+`<h3>الفاتورة${qm?` <span class="qbadge" title="${esc(qm.c||'')}" style="background:${qc[1]};color:${qc[0]};padding:1px 10px;border-radius:999px;display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom">رقم ${qNum(qm)}${qm.c?' – '+esc(qShort(qm.c)):''}</span>`:qMine().length?' <span class="qbadge" style="background:#eee;color:#666;padding:1px 10px;border-radius:999px;font-size:15px">من غير رقم</span>':''}${n?` <span class="mut" style="font-size:14px;font-weight:600">(${ar(n)} صنف)</span>`:''}</h3><div class="dl">${E.map(([b,x])=>`<div class="dli"><b>${esc(BY[b].n)}</b><span class="dq"><button data-dm="${esc(b)}" aria-label="ناقص واحد">−</button><span>${ar(x)}</span><button data-dp="${esc(b)}" aria-label="زيادة واحد">+</button><button data-dx="${esc(b)}" aria-label="شيل الصنف">✕</button></span><span class="dp">${ar(BY[b].p*x)}</span></div>`).join('')||'<p class="mut" style="margin-top:20px;text-align:center">دوس على الصنف أو اعمل سكان بالباركود، وهيظهر هنا.</p>'}</div>
+  const qm=qCur(),qc=qm?qCol(qm):null;d.style.borderInlineStart=qc?'6px solid '+qc[0]:'';d.innerHTML=`<h3>الفاتورة${qm?` <span class="qbadge" title="${esc(qm.c||'')}" style="background:${qc[1]};color:${qc[0]};padding:1px 10px;border-radius:999px;display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom">رقم ${qNum(qm)}${qm.c?' – '+esc(qShort(qm.c)):''}</span>`:qMine().length?' <span class="qbadge" style="background:#eee;color:#666;padding:1px 10px;border-radius:999px;font-size:15px">من غير رقم</span>':''}${n?` <span class="mut" style="font-size:14px;font-weight:600">(${ar(n)} صنف)</span>`:''}</h3><div class="dl">${E.map(([b,x])=>`<div class="dli"><b>${esc(BY[b].n)}</b><span class="dq"><button data-dm="${esc(b)}" aria-label="ناقص واحد">−</button><span>${ar(x)}</span><button data-dp="${esc(b)}" aria-label="زيادة واحد">+</button><button data-dx="${esc(b)}" aria-label="شيل الصنف">✕</button></span><span class="dp">${ar(BY[b].p*x)}</span></div>`).join('')||'<p class="mut" style="margin-top:20px;text-align:center">دوس على الصنف أو اعمل سكان بالباركود، وهيظهر هنا.</p>'}</div>
   <div class="dt"><span>الإجمالي</span><span>${ar(cartTotal())} ج</span></div>
   ${n?'<div class="row2"><button class="btn ok" id="dpay" style="min-height:56px;font-size:20px">ادفع</button><button class="btn" id="dclr">امسح</button></div>':lastCard()+'<button class="btn" id="dmine" style="width:100%;margin-top:8px">بيعاتي النهارده</button><label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="apr"'+(S.autoPrint?' checked':'')+'> اطبع الإيصال لوحده بعد كل بيعة (الجهاز ده)</label>'}
   <p class="dkb">زرار <kbd dir="ltr">Enter</kbd> ادفع · زرار <kbd dir="ltr">Esc</kbd> اقفل النافذة أو امسح البحث</p>`;
@@ -2431,9 +2435,9 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const HOME=`<div class="hero"><div class="hi">${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})} · ${tm(now.getTime())}</div><div class="hi2">${hr<12?'صباح الخير':'مساء الخير'} يا ${esc(who)}</div><div class="pulse"><span class="dot ${nNeed?'':'ok'}"></span><span>${pulse}</span></div></div>
   <div class="money"><div class="l">مبيعات النهارده لحد دلوقتي</div><div class="mbig">${ar(tot)} <small>جنيه</small></div>${vs!=null?`<span class="vs">${vs>=0?'▲':'▼'} ${ar(Math.abs(vs))}٪ عن امبارح لحد نفس الساعة</span>`:''}
    <div class="split"><i style="width:${tot?Math.round(csh/tot*100):0}%;background:#fff"></i><i style="width:${tot?Math.round(ins/tot*100):0}%;background:var(--peach)"></i></div>
-   <div class="leg"><span>كاش ${ar(csh)}</span><span>إنستا ${ar(ins)}</span></div>
+   <div class="pm"><div><span>كاش</span><b>${ar(csh)} ج</b></div><div><span>إنستا باي</span><b>${ar(ins)} ج</b></div></div>
    <!-- ١٤ ديسمبر (يوسف): الدرج في حتة لوحده، عشان «كاش ٤٬٢٦٠ · الدرج مقفول» كانت بتتقري كأن الدرج فيه الفلوس -->
-   <div class="drw"><span>🗄️ ${DO?'الدرج مفتوح · المفروض فيه دلوقتي <b>'+ar(drw)+' ج</b>':'الدرج مقفول'}</span>${cshO?`<span>كاش برة الدرج (اتقبض والدرج مقفول): <b>${ar(cshO)} ج</b></span>`:''}</div>
+   <div class="drw"><div class="dh">🗄️ الدرج <span class="pill ${DO?'on':''}">${DO?'مفتوح من '+tm(DO.t):'مقفول'}</span></div>${DO?`<div class="r"><span>المفروض فيه دلوقتي</span><b>${ar(drw)} ج</b></div>`:''}${cshO?`<div class="r"><span>كاش برة الدرج (اتقبض والدرج مقفول)</span><b>${ar(cshO)} ج</b></div>`:''}</div>
    <div class="spark" aria-hidden="true">${HB.map(v=>`<i style="height:${Math.max(4,Math.round(v/hm*100))}%"></i>`).join('')}</div>
    <div class="leg" style="margin-top:6px"><span>${ar(L.filter(s=>s.m!=='order'&&s.m!=='host'&&s.m!=='waste'&&!s.r).length)} بيعة${rfd?' · مرتجع '+ar(rfd)+' ج':''}</span><span>البيع بالساعة: ${hh(h0)} لـ ${hh(h1)}</span></div></div>
   <div class="hh">محتاجاك <span>${NN.length?'دوس على أي واحدة':''}</span></div>
