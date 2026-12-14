@@ -387,7 +387,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-14.2158';
+const APPV='2026-12-14.2357';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -571,7 +571,9 @@ const recAuto=r=>!!r&&r.st==='wait'&&!r.ref&&hasImg(r)&&knownSup(r.sup)&&r.lines
 const recIn=(b,ok)=>recs().filter(r=>ok?((r.st==='ok'&&(r.okT||0)>=(S.countAt||0))||(recAuto(r)&&(r.t||r.id||0)>=(S.countAt||0))):(r.st==='wait'&&!recAuto(r))).reduce((a,r)=>a+r.lines.filter(l=>l.b===b).reduce((x,l)=>x+l.q,0),0);
 // جولة ٧ بند ١: الموجود = الجرد + الاستلام − المبيع. المبيع لحد أول النهارده من السيرفر (كل البيعات من آخر جرد)،
 // وبيعات النهارده من الموبايل (فيها اللي لسه ماترفعش). لو الجرد اتغيّر بعد آخر سحب، الموبايل بيحسب من عنده بس
-const RAWSEC='خامات',isRaw=i=>i&&i.s===RAWSEC,RCP=()=>S.rcp||{};
+// ١٤ ديسمبر (يوسف): ميزات متخبية قبل الحقيقي. الكود موجود، والاختبار الأوتوماتيك بيشغّلها كلها (__QAALL). المتخبي مابيعملش حاجة لوحده
+const HIDDEN={rcp:'الخامات ووصفات المشاريب',ai:'قراية الفواتير بـ Gemini'},feat=f=>!HIDDEN[f]||!!window.__QAALL;
+const RAWSEC='خامات',isRaw=i=>i&&i.s===RAWSEC,RCP=()=>feat('rcp')?S.rcp||{}:{};
 const usedBy=b=>{const U=[];Object.entries(RCP()).forEach(([d,L])=>L.forEach(x=>{if(x.r===b)U.push({d,m:x.m||1,y:x.y||1})}));return U};
 const soldLocal=(b,from)=>{const U=usedBy(b);return allSales().filter(s=>s.t>=from).reduce((a,s)=>a+(s.items||[]).reduce((x,i)=>x+(i.b===b?(+i.q||0):0)+U.reduce((y,u)=>y+(i.b===u.d?(+i.q||0)*u.m/u.y:0),0),0),0)};
 const rawSt=b=>{if(S.counts[b]==null)return null;const ok=S.sold&&S.soldFrom===(S.countAt||0)&&S.soldDay>(S.countAt||0),from=ok?S.soldDay:(S.countAt||0);
@@ -1360,7 +1362,7 @@ function rCount(){
   ${low.length?`<h3 class="low">قرّب يخلص (${ar(low.length)})</h3>`+low.map(row).join(''):''}
   ${known.length?`<h3>موجود</h3>`+known.map(row).join(''):''}
   ${unk.length?`<details class="sec" ${known.length||low.length?'':'open'}><summary>مش متعدّين (${ar(unk.length)})</summary>${unk.map(row).join('')}</details>`:''}
-  <p></p>${can('items')?'<button class="btn" id="rcpgo" style="width:100%;min-height:52px;margin-bottom:8px">☕ الخامات ووصفات المشاريب</button>':''}${can('cevt_start')?'<button class="btn" id="cstart" style="width:100%;min-height:52px">📋 ابدأ جرد</button>':'<div class="note">الجرد بيبدأه يوسف أو أبونا مارك ماهر. لما يبدأ، هتلاقي الأقسام هنا وتاخد قسم تعدّه.</div>'}
+  <p></p>${can('items')&&feat('rcp')?'<button class="btn" id="rcpgo" style="width:100%;min-height:52px;margin-bottom:8px">☕ الخامات ووصفات المشاريب</button>':''}${can('cevt_start')?'<button class="btn" id="cstart" style="width:100%;min-height:52px">📋 ابدأ جرد</button>':'<div class="note">الجرد بيبدأه يوسف أو أبونا مارك ماهر. لما يبدأ، هتلاقي الأقسام هنا وتاخد قسم تعدّه.</div>'}
   <p class="mut">${S.countAt?'آخر جرد اتعتمد '+new Date(S.countAt).toLocaleString('ar-EG')+(S.cevtLast?' ('+esc(S.cevtLast.okBy)+')':'')+'. ':''}الموجود = الجرد + البضاعة اللي اتوافق عليها − اللي اتباع. «قرّب يخلص» = ${ar(LOW)} أو أقل.</p>`;
   bindSearch();
   if($('#rcpgo'))$('#rcpgo').onclick=()=>rcpPane();
@@ -2035,7 +2037,7 @@ function stReport(L){
 let rd=null,rdLine=-1;
 // قراءة الفاتورة من الصورة: في النسخة التجريبية بيسأل Claude، وفي النسخة الحقيقية بيسأل Gemini من خلال الشيت
 let SMP=null;try{if(window.claude&&claude.use)claude.use('sample').then(x=>SMP=x).catch(()=>{})}catch(e){}
-const canAI=()=>!!SMP||(!!S.api&&!(S.noAI&&Date.now()-S.noAI<6*36e5));// لو السيرفر قال مفيش مفتاح Gemini، نخبّي القراية ٦ ساعات ونجرّب تاني
+const canAI=()=>feat('ai')&&(!!SMP||(!!S.api&&!(S.noAI&&Date.now()-S.noAI<6*36e5)));// لو السيرفر قال مفيش مفتاح Gemini، نخبّي القراية ٦ ساعات ونجرّب تاني
 function aiPrompt(){return `اقرا صورة فاتورة مورد لكانتين كنيسة في مصر. الفاتورة ممكن تكون مطبوعة أو بخط الإيد.
 رجّع JSON بس، من غير أي كلام تاني، بالشكل ده بالظبط:
 {"sup":"اسم المورد","lines":[{"n":"اسم الصنف زي ما مكتوب","q":العدد,"c":سعر القطعة الواحدة قبل الخصم,"b":"الكود من القايمة"}],"inv":"رقم الفاتورة أو null","total":إجمالي الفاتورة قبل الخصم,"paid":الصافي بعد الخصم أو null}
