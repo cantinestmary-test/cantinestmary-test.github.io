@@ -387,7 +387,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-15.2022';
+const APPV='2026-12-17.1337';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1683,7 +1683,9 @@ function rOrders(){
   document.querySelectorAll('[data-rqx]').forEach(b=>b.onclick=()=>{S.reqSeen=(S.reqSeen||[]).concat(b.dataset.rqx);save();render()});
   document.querySelectorAll('[data-rqa]').forEach(b=>b.onclick=()=>{const it=BY[b.dataset.rqa],k=custKey({ph:it.req.ph||'',c:it.req.c||''});S.reqSeen=(S.reqSeen||[]).concat(it.b);save();
     const ex=S.orders.find(o=>custKey(o)===k&&!['اتسلّم','اتلغى'].includes(oSt(o)));
-    ord=ex?get(ex.id):{id:Date.now(),c:it.req.c||'',ph:it.req.ph||'',lines:[],pays:[],refs:[],keep:0,st:'مستني المورد',by:S.servant};oAdd(ord,it.b);rOrderPane()});
+    ord=ex?get(ex.id):{id:Date.now(),c:it.req.c||'',ph:it.req.ph||'',lines:[],pays:[],refs:[],keep:0,st:'مستني المورد',by:S.servant};
+    // ١٧ ديسمبر: النسخة اللي الباتش بيتحسب منها لازم تتاخد قبل ما الصنف يتضاف، وإلا السيرفر مابيعرفش إن فيه صنف جديد
+    if(ex){const o0=normOrder(ord);if(phE164(o0.ph))o0.ph=phE164(o0.ph);o0.wu=o0.wu||'';o0.tm=o0.tm||'';ord._orig=JSON.stringify(o0)}oAdd(ord,it.b);rOrderPane()});
 }
 // صنف جديد على الأوردر: لو فيه نفس الصنف اتضاف النهارده ولسه ماتسلّمش يزود عليه، غير كده سطر جديد (عشان «زودها دلوقتي» تبان لوحدها)
 function oAdd(o,b){const it=BY[b];if(!it||it.pend)return;const now=Date.now(),d=today(),old=S.orders.some(x=>x.id===o.id);
@@ -1773,7 +1775,7 @@ function rOrderPane(){
     ${o._arr===k?`<div class="bar" style="margin-top:6px"><span style="flex:1">وصل كام من ${ar(wt)}؟</span><button class="qb" id="arm">−</button><b id="arn" style="min-width:28px;text-align:center">${ar(o._an)}</b><button class="qb" id="arp">+</button><button class="btn ok" id="arok">تمام</button></div>`:''}
     ${o._ed===k?`<div class="note" style="margin-top:6px">لو حالة الصنف اتكتبت غلط وقت الأوردر (موجود ولا لسه هييجي). ده مش إلغاء: الإلغاء من «العميل لغى».<button class="btn" data-tg="${k}" style="width:100%;margin-top:6px">${wt>0?'الصنف ده موجود في الكانتين':'الصنف ده مش موجود، لسه هييجي من المورد'}</button><a href="#" data-ed="${k}" class="mut" style="display:block;margin-top:6px">رجوع</a></div>`:''}</div>`};
   const grp=(L,h)=>L.length?(h?`<h3>${h}</h3>`:'')+L.map(([l,k])=>line(l,k)).join(''):'';
-  const all=o.lines.map((l,k)=>[l,k]);
+  const all=o.lines.map((l,k)=>[l,k]).reverse(); // يوسف ١٧ ديسمبر: آخر صنف اتضاف فوق
   const payBox=bal<=0?(paid>0?`<div class="note">مدفوع ✓ ${[...new Set(o.pays.map(p=>PM[p.m]))].join(' + ')}${o.pays.some(p=>p.m==='insta'&&!p.ok)?' · <b>إنستا باي مستني تأكيد يوسف</b>':''}${bal<0?` · <b>العميل ليه ${ar(-bal)} ج</b>، رجّعهم من «العميل لغى / رجّع فلوس»`:''}</div>`:'')
    :o._cash?`<div class="card"><h3 style="margin-top:0">هيدفع ${ar(o._amt)} كاش. العميل دفع كام؟</h3><div class="qk">${[...new Set([o._amt,...[100,200,500,1000].filter(v=>v>o._amt)])].slice(0,5).map(v=>`<button class="btn" data-og="${v}">${ar(v)}</button>`).join('')}</div>
    <input autocomplete="off" class="inp" id="ogiven" inputmode="numeric" dir="rtl" placeholder="أو اكتب المبلغ" style="margin-top:8px;text-align:right;font-size:24px;font-weight:800"><div class="tot" id="orest"><span>الباقي للعميل</span><span>—</span></div>
@@ -1812,7 +1814,7 @@ function rOrderPane(){
   if($('#oprt'))$('#oprt').onclick=()=>printHTML(orderRcpt(o));
   if($('#oat'))$('#oat').onchange=e=>{const on=e.target.checked;o.atCost=on?1:0;o.lines.forEach(l=>{if(l.h>0)return;if(on){if(l.op==null)l.op=l.p;const c=+(BY[l.b]?.c)||0;if(c>0)l.p=c;l.pw=1}else if(l.op!=null)l.p=l.op});rOrderPane()};
   document.querySelectorAll('[data-ocp]').forEach(x=>x.onchange=()=>{const l=o.lines[+x.dataset.ocp],v=toNum(x.value);if(!l||!(v>=0))return toast('اكتب رقم',1);if(l.op==null)l.op=l.p;l.p=v;l.pw=1;rOrderPane()});
-  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{oAdd(o,b.dataset.a);o._q='';toast('اتضاف: '+BY[b.dataset.a].n);rOrderPane()});
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{oAdd(o,b.dataset.a);toast('اتضاف: '+BY[b.dataset.a].n);rOrderPane()});
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=o.lines[+b.dataset.p];l.q++;if(l.a===l.q-1&&l.a>0)l.a++;rOrderPane()});
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=+b.dataset.m,l=o.lines[k];l.q--;l.a=Math.min(l.a,l.q);if(!l.q)o.lines.splice(k,1);rOrderPane()});
   document.querySelectorAll('[data-tg]').forEach(a=>a.onclick=e=>{e.preventDefault();const l=o.lines[+a.dataset.tg];l.a=lWait(l)>0?l.q-l.x:l.h;delete o._ed;rOrderPane()});
@@ -1828,7 +1830,7 @@ function rOrderPane(){
     $('#rwait').onclick=()=>{commit(o,1);toast('الباقي مستني المورد');rOrderPane()};
     $('#rcut').onclick=()=>{l.x+=rest;commit(o,1);if(oBal(o)<0){cancelPane(o,0,'المورد جاب أقل من المطلوب')}else{toast('الأوردر اتقلّل');rOrderPane()}}};
   document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{o._amt=+b.dataset.amt;rOrderPane()});
-  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{if(!o.c.trim())return toast('اكتب اسم العميل',1);if(!o.lines.length)return toast('ضيف صنف الأول',1);const amt=o._amt&&o._amt<=bal?o._amt:bal;
+  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{o._q='';if(!o.c.trim())return toast('اكتب اسم العميل',1);if(!o.lines.length)return toast('ضيف صنف الأول',1);const amt=o._amt&&o._amt<=bal?o._amt:bal;
     if(b.dataset.op==='cash'){o._cash=1;o._amt=amt;rOrderPane();return}
     if(b.dataset.op==='insta'){o._insta=1;o._amt=amt;rOrderPane();return}
     const v=Math.min(cr,amt);oPay(o,'credit',v);toast('اتخصم '+ar(v)+' من رصيده ✓');rOrderPane()});
