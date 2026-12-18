@@ -390,7 +390,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-18.1954';
+const APPV='2026-12-18.2014';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1399,7 +1399,7 @@ const LDEF={
   hosp:{n:'أسباب الضيافة (لمين وليه)',v:['ضيوف أبونا','اجتماع خدام','زيارة','مناسبة في الكنيسة','الخدام اللي شغالين النهارده']},
   times:{n:'مواعيد الاستلام الجاهزة',v:['بعد القداس','الضهر','بالليل']},
   ctry:{n:'البلاد (كود التليفون)',v:()=>CCO.map(c=>CC[c].n+' +'+c)},
-  later:{n:'أقصى مبلغ لـ «يدفع بعدين» لكل بيعة (رقم واحد بالجنيه. لو القايمة فاضية أو مقفولة: مفيش حد)',v:['150']}
+  later:{n:'أقصى مبلغ لـ «يدفع بعدين» على العميل كله (رقم واحد بالجنيه. لو القايمة فاضية أو مقفولة: مفيش حد)',v:['500']}
 };
 const lAll=k=>{const s=(S.lists||{})[k];if(s)return s;const d=LDEF[k].v;return (typeof d==='function'?d():d).map(v=>({v}))};
 const LV=k=>lAll(k).filter(x=>!x.off).map(x=>x.v);
