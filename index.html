@@ -390,7 +390,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-20.0251';
+const APPV='2026-12-20.1719';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1696,7 +1696,7 @@ function rOrders(){
   // المفتوح بيترتب بميعاد الاستلام (الأقرب فوق، واللي مالوش ميعاد في الآخر)، والمقفول الأحدث فوق
   const byDt=(a,b)=>(isISO(a.dt)?a.dt:'9')<(isISO(b.dt)?b.dt:'9')?-1:(isISO(a.dt)?a.dt:'9')>(isISO(b.dt)?b.dt:'9')?1:b.id-a.id;
   $('#main').innerHTML=`<div class="bar"><button class="btn cl" id="new">+ أوردر جديد</button><input class="inp" id="q" placeholder="دوّر باسم العميل أو موبايله" value="${esc(q)}"></div>
-  ${MR.length?`<h3 style="color:var(--clay)">فلوس عليّ أتابعها (${ar(MR.length)})</h3>`+MR.map(o=>`<div class="card" data-o="${o.id}" style="border-color:var(--clay)"><div class="bar" style="justify-content:space-between"><b>${esc(o.c)}</b><b>${ar(oOwe(o))} ج</b></div><div class="mut">${esc(o.resp.how)}${o.resp.when?' · لحد '+esc(whenD(o.resp.when)):''} · ${whyTxt(o.resp)}</div>${o.ph?`<a class="btn" href="${waLink(o.ph,o.c+'، فاضل عليك '+ar(oOwe(o))+' جنيه للكانتين.')}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px">فكّره على الواتساب</a>`:''}</div>`).join(''):''}
+  ${MR.length?`<h3 style="color:var(--clay)">فلوس عليّ أتابعها (${ar(MR.length)})</h3>`+MR.map(o=>`<div class="card" data-o="${o.id}" style="border-color:var(--clay)"><div class="bar" style="justify-content:space-between"><b>${esc(o.c)}</b><b>${ar(oOwe(o))} ج</b></div><div class="mut">${esc(o.resp.how)}${o.resp.when?' · لحد '+esc(whenD(o.resp.when)):''} · ${whyTxt(o.resp)}</div>${o.ph?`<a class="btn" href="${waLink(o.ph,waOwe(o))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px">فكّره على الواتساب</a>`:''}</div>`).join(''):''}
   ${RQ.length?`<h3>أصناف طلبتها واتسجلت</h3>`+RQ.map(i=>`<div class="card"><b>${esc(i.n)}</b> <span class="mut">بـ ${ar(i.p)} ج${i.req.c?' · لـ '+esc(i.req.c):''}</span><div class="bar" style="margin-top:6px">${i.req.c?`<button class="btn ok" data-rqa="${esc(i.b)}">ضيفه لأوردر ${esc(i.req.c)}</button>`:'<span class="mut" style="flex:1">بقى يتباع ✓</span>'}<button class="btn" data-rqx="${esc(i.b)}">تمام</button></div></div>`).join(''):''}`+
   (G.map(([st,h])=>{const L=S.orders.filter(o=>oSt(o)===st&&f(o)).sort(st==='اتسلّم'||st==='اتلغى'?(a,b)=>b.id-a.id:byDt).slice(0,st==='اتسلّم'||st==='اتلغى'?30:999);return L.length?`<div class="osec">${h}<span>${ar(L.length)}</span></div>`+L.map(card).join(''):''}).join('')||(MR.length||RQ.length?'':`<div class="empty"><b>📋</b>${q?'مفيش أوردر بالاسم ده.':'مفيش أوردرات.'}<br><span class="mut">دوس «+ أوردر جديد» لما عميل يطلب حاجة.</span></div>`));
   $('#new').onclick=()=>{ord={id:Date.now(),c:'',ph:'',lines:[],pays:[],refs:[],keep:0,st:'مستني المورد',by:S.servant||'؟'};rOrderPane()};
@@ -1720,7 +1720,16 @@ function oAdd(o,b){const it=BY[b];if(!it||it.pend)return;const now=Date.now(),d=
 // رسالة العميل من غير اسم المورد (يوسف ٦ ديسمبر): بيتشال اسم المورد من اسم الصنف
 const SUPW=['دير الأنبا بيشوي','منتجات دير التوماسي','دير التوماسي','التوماسي','بيشوي','السريان','العجايبي','الفؤاد','واسيلي','فانوس','سو جود','النوبارية','الأنبا مقار'];
 const waName=n=>{let x=' '+n+' ';[...new Set(LV('sups').concat(SUPW))].filter(Boolean).sort((a,b)=>b.length-a.length).forEach(w=>{x=x.split('('+w+')').join(' ').split(' '+w+' ').join(' ')});return x.replace(/\s+/g,' ').replace(/\s+([–-])\s+$/,'').trim()||n};
-function waText(o){const L=o.lines.filter(l=>l.q>l.x),ac=o.atCost;return `${o.c}، الفاتورة${ac?' (بسعر الشراء)':''}:\n`+L.map(l=>ac&&l.op&&l.op!==l.p?`${ar(l.q-l.x)} ${waName(l.n)}: ${ar(l.op*(l.q-l.x))} − خصم ${ar((l.op-l.p)*(l.q-l.x))} = ${ar(lv(l))}`:`${ar(l.q-l.x)} ${waName(l.n)}${l.q-l.x>1?' × '+ar(l.p):''}: ${ar(lv(l))}`).join('\n')+(o.keep?`\nمبلغ اتساب عند الإلغاء: ${ar(o.keep)}`:'')+`\n*الإجمالي: ${ar(oDue(o))} جنيه*`+(oPaid(o)>0?`\nاتدفع: ${ar(oPaid(o))}`+(oBal(o)>0?`\n*الباقي: ${ar(oBal(o))} جنيه*`:''):'')}
+function waText(o){const L=o.lines.filter(l=>l.q>l.x),ac=o.atCost;return `${o.c}، الفاتورة${ac?' (بسعر الشراء)':''}:\n`+L.map(l=>ac&&l.op&&l.op!==l.p?`${ar(l.q-l.x)} ${waName(l.n)}: ${ar(l.op*(l.q-l.x))} − خصم ${ar((l.op-l.p)*(l.q-l.x))} = ${ar(lv(l))}`:`${ar(l.q-l.x)} ${waName(l.n)}${l.q-l.x>1?' × '+ar(l.p):''}: ${ar(lv(l))}`).join('\n')+(o.keep?`\nمبلغ اتساب عند الإلغاء: ${ar(o.keep)}`:'')+`\n*الإجمالي: ${ar(oDue(o))} جنيه*`+(oPaid(o)>0?`\nاتدفع: ${ar(oPaid(o))}`+(oBal(o)>0?`\n*الباقي: ${ar(oBal(o))} جنيه*`:' (مدفوع بالكامل)'):'')
+  // يوسف ٢٠ ديسمبر: رقم الإنستا باي لو فيه باقي، وميعاد الاستلام، ورقم الاستلام من غير أسامي
+  +(oBal(o)>0?`\nالتحويل إنستا باي على: ${WA_INSTA}`:'')+(o.dt?`\nالاستلام: ${whenTxt(o.dt,o.tm)} من الكنيسة`:'')+`\nللاستلام والاستفسار: ${WA_PICKUP}`}
+const WA_INSTA='01223110211',WA_PICKUP='01272587920';
+// تذكير «اتسلّم من غير فلوس» و«يدفع بعدين»: نفس شكل رسالة الأوردر (من غير سطور فاضية ولا إيموجي)
+function waOwe(o){return `${o.c}، فاضل عليك *${ar(oOwe(o))} جنيه* للكانتين.\nالتحويل إنستا باي على: ${WA_INSTA}\nللاستفسار: ${WA_PICKUP}`}
+function waLater(s,amt){const L=(s.items||[]).filter(i=>i.q>0);const tot=+s.tot||0;
+  return `${s.c||'سلام'}، حساب الكانتين:\n`+L.map(i=>`${ar(i.q)} ${waName(i.n)}${i.q>1?' × '+ar(i.p):''}: ${ar(Math.round(i.p*i.q*100)/100)}`).join('\n')
+   +`\n*الإجمالي: ${ar(tot)} جنيه*`+(amt<tot?`\nاتدفع: ${ar(Math.round((tot-amt)*100)/100)}\n*الباقي: ${ar(amt)} جنيه*`:'')
+   +`\nالتحويل إنستا باي على: ${WA_INSTA}\nللاستفسار: ${WA_PICKUP}`}
 // حفظ الأوردر (من زرار احفظ، أو تلقائي بعد دفع / تسليم / إلغاء)
 const OTMP=['_q','_orig','_cash','_amt','_insta','_arr','_img','_an','_ed','_phbad','_hq','_lk'];
 // ===== جولة ٥: التعديل بيتبعت «اللي اتغير بس» والسيرفر يحطه على آخر نسخة =====
@@ -2408,7 +2417,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   const IR=instaRefs(),OR=openResps(),XW=xwLines(),fl=floatOf(d);
   // جولة ١٥: «يدفع بعدين» اللي لسه ماتدفعتش. أحمر من تاني يوم
   const LO=laterOpen(),loLate=LO.some(laterLate),loP=lpaid();
-  const loHTML=LO.length?`<h3 style="color:var(--clay)">فلوس لسه ماجتش (${ar(LO.length)})</h3>`+LO.map(s=>{const late=laterLate(s),amt=Math.round(((+s.tot||0)-(loP[s.id]||0))*100)/100;return `<div class="stk" style="border-color:${late?'var(--clay)':'var(--line)'}"><div class="stkh"><b>${esc(s.c||'عميل')}</b><span>${ar(amt)} جنيه</span></div><div class="mut">${s.ph?'<a dir="ltr" href="'+esc(waLink(s.ph,'سلام، بخصوص حساب الكانتين: '+ar(amt)+' جنيه'))+'" target="_blank">'+esc(phShow(s.ph))+'</a> · ':''}${esc(s.items.map(i=>ar(i.q)+' '+i.n).join('، '))} · باعها ${esc(s.by)} · ${esc(s.d===today()?'النهارده '+tm(s.t):new Date(s.t).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'numeric'}))}${late?' · <b style="color:var(--clay)">عدّى عليها يوم</b>':''}</div>
+  const loHTML=LO.length?`<h3 style="color:var(--clay)">فلوس لسه ماجتش (${ar(LO.length)})</h3>`+LO.map(s=>{const late=laterLate(s),amt=Math.round(((+s.tot||0)-(loP[s.id]||0))*100)/100;return `<div class="stk" style="border-color:${late?'var(--clay)':'var(--line)'}"><div class="stkh"><b>${esc(s.c||'عميل')}</b><span>${ar(amt)} جنيه</span></div><div class="mut">${s.ph?'<a dir="ltr" href="'+esc(waLink(s.ph,waLater(s,amt)))+'" target="_blank">'+esc(phShow(s.ph))+'</a> · ':''}${esc(s.items.map(i=>ar(i.q)+' '+i.n).join('، '))} · باعها ${esc(s.by)} · ${esc(s.d===today()?'النهارده '+tm(s.t):new Date(s.t).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'numeric'}))}${late?' · <b style="color:var(--clay)">عدّى عليها يوم</b>':''}</div>
     <div class="row2" style="margin-top:6px"><button class="btn ok" data-lpc="${s.id}">دفع كاش</button><button class="btn" data-lpi="${s.id}">دفع إنستا باي</button></div></div>`}).join(''):'';
   // فلوس لازم نرجّعها لعملاء: اتسجلت إنها هترجع إنستا باي. يوسف بيحوّلها، أو أي مسؤول يرجّعها كاش من الدرج
   const irName=x=>x.o?x.o.c:x.s.c||'عميل',irPh=x=>x.o?x.o.ph:'';
