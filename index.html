@@ -467,7 +467,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-21.2201';
+const APPV='2026-12-21.2311';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -2122,6 +2122,7 @@ function laterPay(id,m,btn){const s=allSales().find(x=>String(x.id)===String(id)
   S.sales.push(x);save();queue('sale',x);if(m==='insta'&&canIP()){markHand(x.id,'pay');markHand(x.id,'giv')}
   toast(m==='cash'?ar(amt)+' ج دخلوا الدرج ✓':canIP()?ar(amt)+' ج إنستا باي اتسجلت ✓':ar(amt)+' ج إنستا باي، مستنية تأكيد '+ipName());render()}
 const mName=s=>s.m==='cash'?'كاش':s.m==='later'?'يدفع بعدين':'إنستا باي';
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-yao]');if(b){e.preventDefault();yaView(b.dataset.yao)}});
 // مرتجع بيعة عادية «رجّع فرق» مستني يوسف يحوّله إنستا باي
 const saleRefs=()=>allSales().filter(s=>s.r&&!s.order&&s.m==='insta'&&!s.rdone);
 const refOf=id=>allSales().filter(s=>s.r&&s.rof==id).reduce((a,s)=>a-s.tot,0);
