@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كاشير الكانتين</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#EFE6DC">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -398,6 +398,40 @@ a.btn.ok[href*="wa.me"]{background:#3F8A3A!important;color:#fff!important}
 #pm.pmsel .btn::before{content:'طريقة الدفع: ';font-weight:600;color:var(--mut)}
 #chg .btn.ok{background:var(--olive)!important;color:#fff!important}
 #ipw .btn.ok{background:#B08A44!important;color:#fff!important}
+/* يوسف ٢١ ديسمبر ٥:٠٩ «حلو»: ثيم «ورق وحبر». أبيض وهادي، زرار واحد غامق في كل خطوة، الحالة بنقطة لون، الاختيارات أبيض بنقطة لونها، ووانت بتسجّل دفع الأوردر الزراير التانية بتستخبى */
+/* A ورق وحبر */
+body{background:#FFFFFF!important}header{background:#FFFFFF!important;border-bottom:1px solid #EEE6DC!important}
+.st,.card,.sec,.act,.money,.hero{box-shadow:none!important;border:1px solid #EAE2D7!important}
+.ocard{border-inline-start:1px solid #EAE2D7!important}
+.btn{background:#fff!important;color:#3A2E27!important;border:1px solid #D9CDBE!important;box-shadow:none!important}
+.btn.ok,#pay,#dpay,#ohand{background:#3A2E27!important;color:#fff!important;border-color:#3A2E27!important}
+.chips button.on{background:#fff!important;color:#3A2E27!important;border:0!important;border-bottom:2px solid #B08A44!important;border-radius:0!important}
+.chips button{border:0!important;background:transparent!important}
+.tag{background:transparent!important;padding:0!important;font-weight:700}
+.tag::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;background:#B9AC9C;vertical-align:middle}
+.tag.ok{color:#4A6A2A!important}.tag.ok::before{background:#5E7A3A}
+.tag.cl{color:#A8432B!important}.tag.cl::before{background:#C2603F}
+.osec{background:transparent!important;border-bottom:1px solid #3A2E27;border-radius:0!important;padding:4px 0!important;letter-spacing:.3px}
+#pane h3.osh{background:transparent!important;border-bottom:1px solid #EAE2D7;border-radius:0!important;padding:4px 0!important}
+.spr .add{background:#fff!important;border:1px solid #D9CDBE!important;color:#3A2E27!important}
+.till{border-top:1px solid #EAE2D7!important;box-shadow:none!important}
+/* A2: اختيار طريقة الدفع أبيض بنقطة لون، والزرار الغامق واحد بس */
+#pane .btn[data-op],#pm .btn,#pcash,#pins,#plater{background:#fff!important;color:#3A2E27!important;border:1.5px solid #D9CDBE!important;box-shadow:none!important}
+[data-op]::before,#pcash::before,#pins::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
+[data-op="cash"]::before,#pcash::before{background:#5E7A3A}[data-op="insta"]::before,#pins::before{background:#B08A44}
+/* A3: وانت بتسجّل الدفع، باقي الزراير بتستخبى لحد ما تخلّص */
+#pane:has(#ocok) #ohand,#pane:has(#ocok) #sv,#pane:has(#ocok) #wa,#pane:has(#ocok) #oprt,#pane:has(#ocok) #ocan,#pane:has(#ocok) #ont,#pane:has(#ocok) .row2:has(#sv){display:none!important}
+#pane:has(#oiok) #ohand,#pane:has(#oiok) .row2:has(#sv),#pane:has(#oiok) #oprt,#pane:has(#oiok) #ocan,#pane:has(#oiok) #ont{display:none!important}
+#pm.pmsel .btn::before{content:'طريقة الدفع: '!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important;margin:0!important;font-weight:600;color:#8a7f76}
+#pm.pmsel #pcash::after,#pm.pmsel #pins::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-start:8px;vertical-align:middle}
+#pm.pmsel #pcash::after{background:#5E7A3A}#pm.pmsel #pins::after{background:#B08A44}
+#pm.pmsel .btn{border:0!important;background:transparent!important}
+#chg .btn.ok,#ipw .btn.ok{background:#3A2E27!important;color:#fff!important}
+.tag.ok,.tag.cl,.tag.wt,.tag{background:transparent!important;border:0!important;padding:0!important}
+.ocard{border-inline-start-width:3px!important}.ocard.dn{border-inline-start-color:#EAE2D7!important;background:#fff!important}
+.seg{background:#F3EEE7!important;border-radius:12px;padding:3px}.seg button{background:transparent!important;border:0!important;color:#6b5a4e!important}
+.seg button.on{background:#fff!important;color:#3A2E27!important;box-shadow:0 1px 3px rgba(58,46,39,.18)!important;font-weight:800}
+.dpk .btn.on,.qk .btn.on,.dpk .tq .btn.on{background:#fff!important;color:#3A2E27!important;border:1.5px solid #3A2E27!important}
 </style>
 </head>
 <body>
@@ -432,7 +466,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-21.0525';
+const APPV='2026-12-21.0606';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
