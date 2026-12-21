@@ -383,6 +383,14 @@ body:has(.csug.on) .grid, body:has(.csug.on) .chips, body:has(.csug.on) .qpill{o
 #pane h3.osh{background:#EFE6DC;border-radius:10px;padding:7px 12px;font-size:16px;margin:12px 0 4px}
 #ores .line.hi{background:#FBF1DE;border-inline-start:4px solid #B08A44;margin:0 -8px;padding-inline:8px}
 .ofl{animation:ofl 1.6s ease}@keyframes ofl{0%,40%{background:#FBF1DE;box-shadow:0 0 0 2px #B08A44}100%{background:#fff}}
+/* يوسف ٢١ ديسمبر «اه»: زرار أساسي واحد دهبي، والباقي ألوان خفيفة: واتساب أخضر فاتح، طباعة رملي، إلغاء/مسح طوبي فاتح. أزرار طرق الدفع (#pm) زي ما هي */
+.btn.ok{background:#B08A44;color:#fff}
+#pm .btn.ok,#pcash{background:var(--olive)}
+#pane #sv{background:#fff!important;color:#3A2E27!important;border:1.5px solid #3A2E27!important}
+a.btn[href*="wa.me"]:not(.ok),#wa{background:#E7F3E3!important;color:#2F6B2A!important;border:1px solid #BFDDB7!important}
+a.btn.ok[href*="wa.me"]{background:#3F8A3A!important;color:#fff!important}
+#oprt,#lprint{background:#F3ECE2!important;color:#5B3A29!important;border:1px solid #E3D6C4!important}
+#ocan,#wipe,#nrdel,#dmx,#ccan,[data-del].btn,[data-xs].btn{background:#FBEDE8!important;color:#A8432B!important;border:1px solid #EFCFC4!important}
 </style>
 </head>
 <body>
@@ -417,7 +425,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-20.2006';
+const APPV='2026-12-21.0348';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
