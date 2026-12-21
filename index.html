@@ -467,7 +467,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-21.0712';
+const APPV='2026-12-21.1257';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1908,7 +1908,7 @@ function rOrderPane(){
    <div class="row2"><button class="btn ok" id="ocok">استلمت ${ar(o._amt)} كاش ✓</button><button class="btn" id="ocx">رجوع</button></div></div>`
    :o._insta?`<div class="card"><h3 style="margin-top:0">إنستا باي ${ar(o._amt)} جنيه</h3><p class="mut">لو العميل وراك صورة التحويل صوّرها، عشان لو هتسلّمه قبل ما يوسف يأكد.</p>
    ${o._img?`<img src="${o._img}" style="max-width:120px;border-radius:8px;display:block;margin-bottom:6px">`:''}<div class="row2"><button class="btn" id="oshot">📷 ${o._img?'صوّر تاني':'صوّر التحويل'}</button>${galBtn('ofile')}</div><button class="btn ok" id="oiok" style="width:100%;margin-top:6px">سجّل الإنستا باي ✓</button><button class="btn" id="oix" style="width:100%;margin-top:6px">رجوع</button></div>`
-   :`<h3>الدفع ${paid>0?`<span class="mut">(اتدفع ${ar(paid)}، فاضل ${ar(bal)})</span>`:''}</h3>
+   :`<h3>الدفع ${paid>0?`<span class="mut">(اتدفع ${ar(paid)}، فاضل ${ar(bal)})</span>`:''}</h3>${cr>0&&old?`<p class="note" style="margin:0 0 8px">العميل ليه رصيد <b>${ar(cr)} ج</b>، هيتخصم الأول${bal>cr?` ويدفع <b>${ar(bal-cr)}</b> بس`:''}</p>`:''}
    ${readyAmt>0&&readyAmt<bal?`<div class="seg"><button data-amt="${readyAmt}" class="${o._amt==readyAmt?'on':''}">الجاهز بس ${ar(readyAmt)}</button><button data-amt="${bal}" class="${!o._amt||o._amt==bal?'on':''}">الكل ${ar(bal)}</button></div><p></p>`:''}
    <div class="row2"><button class="btn pri" data-op="cash">كاش</button><button class="btn cl" data-op="insta">إنستا باي</button></div>${cr>0?`<button class="btn" data-op="credit" style="width:100%;margin-top:6px">من رصيده (${ar(cr)} ج)</button>`:''}`;
   openSheet(`<h2>${old?'أوردر '+esc(o.c):'أوردر جديد'} ${old?`<span class="tag ${oSt(o)==='اتسلّم'?'ok':oSt(o)==='مستني المورد'?'wt':'cl'}">${{'جاهز':'فيه حاجة في الكانتين','مستني المورد':'لسه ماوصلش من المورد'}[oSt(o)]||oSt(o)}</span>`:''}</h2>
@@ -1963,7 +1963,9 @@ function rOrderPane(){
     $('#rwait').onclick=()=>{commit(o,1);toast('الباقي مستني المورد');rOrderPane()};
     $('#rcut').onclick=()=>{l.x+=rest;commit(o,1);if(oBal(o)<0){cancelPane(o,0,'المورد جاب أقل من المطلوب')}else{toast('الأوردر اتقلّل');rOrderPane()}}};
   document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{o._amt=+b.dataset.amt;rOrderPane()});
-  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{o._q='';o._qh=0;if(!o.c.trim())return toast('اكتب اسم العميل',1);if(!o.lines.length)return toast('ضيف صنف الأول',1);const amt=o._amt&&o._amt<=bal?o._amt:bal;
+  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{o._q='';o._qh=0;if(!o.c.trim())return toast('اكتب اسم العميل',1);if(!o.lines.length)return toast('ضيف صنف الأول',1);let amt=o._amt&&o._amt<=bal?o._amt:bal;
+    // يوسف ٢١ ديسمبر: لو العميل ليه رصيد (من مرتجع أو إلغاء) يتخصم الأول، ويدفع الباقي بس
+    if(b.dataset.op!=='credit'&&cr>0&&S.orders.some(x=>x.id===o.id)){const v=Math.min(cr,amt);oPay(o,'credit',v);amt-=v;o._amt=0;toast('اتخصم '+ar(v)+' ج من رصيده'+(amt>0?'، فاضل '+ar(amt):' ✓'),0,3500);if(amt<=0){rOrderPane();return}}
     if(b.dataset.op==='cash'){o._cash=1;o._amt=amt;rOrderPane();return}
     if(b.dataset.op==='insta'){o._insta=1;o._amt=amt;rOrderPane();return}
     const v=Math.min(cr,amt);oPay(o,'credit',v);toast('اتخصم '+ar(v)+' من رصيده ✓');rOrderPane()});
