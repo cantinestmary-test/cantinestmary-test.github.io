@@ -467,7 +467,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-21.1257';
+const APPV='2026-12-21.1812';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -1806,7 +1806,7 @@ const waName=n=>{let x=' '+n+' ';[...new Set(LV('sups').concat(SUPW))].filter(Bo
 function waText(o){const L=o.lines.filter(l=>l.q>l.x),ac=o.atCost;return `${o.c}، الفاتورة${ac?' (بسعر الشراء)':''}:\n`+L.map(l=>ac&&l.op&&l.op!==l.p?`${ar(l.q-l.x)} ${waName(l.n)}: ${ar(l.op*(l.q-l.x))} − خصم ${ar((l.op-l.p)*(l.q-l.x))} = ${ar(lv(l))}`:`${ar(l.q-l.x)} ${waName(l.n)}${l.q-l.x>1?' × '+ar(l.p):''}: ${ar(lv(l))}`).join('\n')+(o.keep?`\nمبلغ اتساب عند الإلغاء: ${ar(o.keep)}`:'')+`\n*الإجمالي: ${ar(oDue(o))} جنيه*`+(oPaid(o)>0?`\nاتدفع: ${ar(oPaid(o))}`+(oBal(o)>0?`\n*الباقي: ${ar(oBal(o))} جنيه*`:' (مدفوع بالكامل)'):'')
   // يوسف ٢٠ ديسمبر: رقم الإنستا باي لو فيه باقي، وميعاد الاستلام، ورقم الاستلام من غير أسامي
   +(oBal(o)>0?`\nالتحويل إنستا باي على: ${WA_INSTA}`:'')+(o.dt?`\nالاستلام: ${whenTxt(o.dt,o.tm)} من الكنيسة`:'')+`\nللاستلام والاستفسار: ${WA_PICKUP}`}
-const WA_INSTA='01223110211',WA_PICKUP='01272587920';
+const WA_INSTA='01223110211',WA_PICKUP='01203888948' // يوسف ٢١ ديسمبر: رقم الكانتين، ورقم عم رضا يتشال خالص;
 // تذكير «اتسلّم من غير فلوس» و«يدفع بعدين»: نفس شكل رسالة الأوردر (من غير سطور فاضية ولا إيموجي)
 function waOwe(o){return `${o.c}، فاضل عليك *${ar(oOwe(o))} جنيه* للكانتين.\nالتحويل إنستا باي على: ${WA_INSTA}\nللاستفسار: ${WA_PICKUP}`}
 function waLater(s,amt){const L=(s.items||[]).filter(i=>i.q>0);const tot=+s.tot||0;
