@@ -467,7 +467,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-21.2122';
+const APPV='2026-12-21.2201';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -2333,7 +2333,7 @@ function recView(id){
     ${adm?`<label class="mut">سعر البيع<input autocomplete="off" class="inp" data-pp="${k}" inputmode="decimal" value="${pre}" style="text-align:center" ${can('items')?'':'readonly'}></label>`:r.prices?.[l.b]?`<div class="mut">سعر البيع: ${ar(r.prices[l.b])}</div>`:''}</div>`}).join('')}
   ${adm?`<p class="mut">قارن بأغابي مارت لو نفس المنتج من نفس المورد: مانبيعش أرخص منهم.</p><div class="row2"><button class="btn ok" id="rok">وافق ✓</button><button class="btn" id="rno">ارفض</button></div><div id="rnob" style="display:none;margin-top:8px"><label class="mut">سبب الرفض</label>${whyField('rwhy','rej')}<p></p><button class="btn cl" id="rno2" style="width:100%">ارفض الاستلام</button></div>`:''}
   ${r.st==='no'&&r.why?`<p class="mut">اترفض: ${whyTxt(r)}</p>`:''}
-  ${yNames().includes(r.payer)&&r.st!=='no'&&!unpaid(r)&&!r.ref?`<p class="mut">الفاتورة دي على الحساب الجاري بتاع ${esc(r.payer)}${isSuper()?' (في «📊 التقارير»)':''}، مش بتتعلّم لوحدها.</p>`:''}${isAdmin()&&r.st!=='no'&&refDue(r)&&!unpaid(r)?`<h3>رجّعت لـ${esc(r.payer)} ${ar(refLeft(r))} جنيه؟</h3><div class="row2"><button class="btn" data-rrf="cash">رجّعتها كاش</button><button class="btn" data-rrf="insta">حوّلتها إنستا باي</button></div>`:''}
+  ${yNames().includes(r.payer)&&r.st!=='no'&&!unpaid(r)&&!r.ref?`<p class="mut">الفاتورة دي على الحساب الجاري بتاع ${esc(r.payer)}${isSuper()?' (في «📊 التقارير»)':''}، مش بتتعلّم لوحدها.</p>`:''}${isSuper()&&r.st!=='no'&&refDue(r)&&!unpaid(r)?`<h3>رجّعت لـ${esc(r.payer)} ${ar(refLeft(r))} جنيه؟</h3><div class="row2"><button class="btn" data-rrf="cash">رجّعتها كاش</button><button class="btn" data-rrf="insta">حوّلتها إنستا باي</button></div>`:''}
   ${r.ref&&refPart(r)?`<p class="mut">اترجعله جزء: ${esc(r.ref.by)}</p>`:''}${r.ref&&!refOpen(r)?`<p class="mut">اترجعتله${r.ref.m?' '+PM[r.ref.m]:''}${r.ref.by?' · '+esc(r.ref.by):''}${r.ref.t?' · '+new Date(r.ref.t).toLocaleDateString('ar-EG'):''} ✓</p>`:''}`);
   if($('#raddimg')){$('#raddimg').onclick=()=>{$('#raddf').value='';$('#raddf').click()};$('#raddf').onchange=async e=>{const f=e.target.files[0];if(!f)return;let img;try{img=await shrink(f)}catch(x){return toast('مقدرتش أفتح الصورة',1)}
     const nr={...r,img,noimg:'',u:Date.now()};S.recs=(S.recs||[]).filter(y=>y.id!==r.id).concat(nr);save();queue('rec',{id:r.id,addImg:1,img,t:r.t,sup:r.sup,by:r.by});toast('صورة الفاتورة اتضافت ✓');recView(r.id)}}
@@ -2401,6 +2401,18 @@ const yaRows=who=>{const L=((yaAll().find(a=>a.who===who)||{}).L||[]).slice(),ha
 const yaBal=who=>Math.round(yaRows(who).reduce((a,x)=>a+(+x.amt||0),0)*100)/100;
 const yaTxt=b=>b>=0?'ليه '+ar(b)+' ج':'عليه '+ar(-b)+' ج';
 function yaLine(){if(!isSuper()||!yaAll().length)return '';return yaAll().map(a=>{const b=yaBal(a.who);return `<button class="line" data-yao="${esc(a.who)}" style="width:100%;text-align:start;background:none;border:0;padding:0"><span class="nm">${esc(a.who)} – الحساب الجاري<br><span class="mut">${a.who===S.ya.ip?'فواتيره واللي رجّعه للخدام، ناقص الإنستا باي والكاش اللي وصله':'فواتيره، ناقص الكاش اللي وصله'}. دوس عشان تشوف الكشف</span></span><b>${yaTxt(b)}</b></button>`}).join('')}
+// الخدام: ليه (فواتير دفعها من جيبه ولسه ماترجعتلوش) وعليه (عهدة كاش معاه + أوردرات ليه اتسلّمت ولسه ماتدفعتش). للمسؤول الرئيسي بس
+const srvNorm=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+function srvData(){const sup=new Set(yNames()),U=(S.users||[]).filter(u=>u.n&&!sup.has(u.n)&&u.lv!=='super'),M={};const g=n=>M[n]=M[n]||{n,rf:[],ah:[],od:[]};
+  recs().filter(r=>r.st!=='no'&&refDue(r)&&!unpaid(r)).forEach(r=>{if(!sup.has(r.payer))g(r.payer).rf.push(r)});
+  ahOpen().forEach(s=>{if(s.by&&!sup.has(s.by))g(s.by).ah.push(s)});
+  S.orders.forEach(o=>{const c=srvNorm(o.c);const u=U.find(u=>srvNorm(u.n)===c);if(!u)return;const w=oOwe(o);if(w>0.004)g(u.n).od.push({o,w})});
+  return Object.values(M).map(x=>{const L=Math.round(x.rf.reduce((a,r)=>a+refLeft(r),0)*100)/100,A=Math.round((x.ah.reduce((a,s)=>a+s.tot,0)+x.od.reduce((a,y)=>a+y.w,0))*100)/100;return {...x,L,A,net:Math.round((L-A)*100)/100}}).filter(x=>x.L||x.A).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net))}
+function srvLine(){if(!isSuper())return '';const D=srvData();if(!D.length)return '<h3>الخدام</h3><p class="mut">مفيش فلوس لحد من الخدام ولا عليه دلوقتي.</p>';
+  return '<h3>الخدام</h3>'+D.map(x=>`<details class="line" style="display:block"><summary style="display:flex;justify-content:space-between;cursor:pointer"><span class="nm">${esc(x.n)}<br><span class="mut">${x.L?'ليه '+ar(x.L)+' ج':''}${x.L&&x.A?' · ':''}${x.A?'عليه '+ar(x.A)+' ج':''}</span></span><b>${yaTxt(x.net)}</b></summary>
+  ${x.rf.map(r=>`<div class="mut">ليه: فاتورة ${esc(r.sup)} ${ar(refLeft(r))} ج${refPart(r)?' (باقي من '+ar(r.paid)+')':''}${r.st==='wait'?' (مستني موافقة)':''}</div>`).join('')}
+  ${x.ah.map(s=>`<div class="mut">عليه: كاش عهدة ${esc(s.d||'')} ${ar(s.tot)} ج</div>`).join('')}
+  ${x.od.map(y=>`<div class="mut">عليه: أوردر ${esc(y.o.dt||'')} اتسلّم ولسه ماتدفعش ${ar(Math.round(y.w*100)/100)} ج</div>`).join('')}</details>`).join('')}
 function yaView(who){if(!isSuper())return;let run=0;const L=yaRows(who).map(x=>{run=Math.round((run+(+x.amt||0))*100)/100;return {...x,run}});const K={old:'من الشيت',man:'بإيد',rec:'فاتورة',rep:'رجوع لخادم',ins:'إنستا باي',out:'كاش'};const oth=yaAll().map(a=>a.who).filter(n=>n!==who);
   openSheet(`<h2>حساب ${esc(who)} الجاري</h2><p class="mut">«ليه» يعني الكانتين عليه فلوس ليه، و«عليه» يعني معاه فلوس للكانتين. + زوّد اللي ليه، − وصله فلوس. لحد ١١ ديسمبر من شيت الحسابات، ومن ١٢ ديسمبر الأبلكيشن بيحسبه لوحده.</p>
   <div class="note" style="font-size:18px">دلوقتي: <b>${yaTxt(run)}</b></div>
@@ -2602,7 +2614,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
     {k:'ci',e:'🆕',t:'أصناف اتسجلت من الكاشير',n:ciList().length,h:ciHTML(),s:names(ciList().map(i=>i.n))},
     {k:'pi',e:'🏷️',t:'أصناف مستنية سعر',n:ITEMS.filter(i=>i.pend).length,h:'',s:'سعّرها عشان تتباع'},
     {k:'pic',e:'📷',t:'صور أصناف مستنية موافقتك',n:can('items')?PP.length:0,h:picPendHTML(PP),s:names(PP.map(x=>BY[x.b]?BY[x.b].n:x.b))},
-    {k:'rf',m:1,e:'🤝',t:'فلوس نرجّعها للخدام',n:rfN,h:rf+RR.map(recCard).join(''),s:ar(Math.round(RF.reduce((a,r)=>a+refLeft(r),0)*100)/100)+' ج · '+names(RF.map(r=>r.payer))},
+    {k:'rf',m:1,e:'🤝',t:'فلوس نرجّعها للخدام',n:isSuper()?rfN:0,h:rf+RR.map(recCard).join(''),s:ar(Math.round(RF.reduce((a,r)=>a+refLeft(r),0)*100)/100)+' ج · '+names(RF.map(r=>r.payer))},
     {k:'xw',e:'✋',t:'اتلغى قبل ما ييجي من المورد',n:XW.length+XC.length,h:xwHTML,s:names(XW.concat(XC).map(o=>o.c))}];
   const NN=NEED.filter(x=>x.n>0).sort((a,b)=>(b.m||0)-(a.m||0)),nNeed=NN.reduce((a,x)=>a+(x.k==='pi'?1:x.n),0);
   const now=new Date(),hr=now.getHours(),qn=typeof qWait==='function'?qWait().length:0,lead=S.shift&&S.shift.d===d?S.shift.n:'';
@@ -2642,7 +2654,7 @@ function rDay(){if(!isAdmin())return rLeadDay();
   ${H_SHIFT}
   ${S.api?devsHTML('watch'):''}
   <details class="sec"><summary>التفاصيل: كل خادم، الأصناف، المحطات، كل البيعات</summary>${H_REST}</details>
-  ${isSuper()?`<details class="sec" id="rpts"><summary>📊 التقارير</summary>${yaLine()||'<p class="mut">الحساب الجاري بيحمّل من السيرفر (لازم إنترنت).</p>'}</details>`:''}
+  ${isSuper()?`<details class="sec" id="rpts"><summary>📊 التقارير</summary>${yaLine()||'<p class="mut">الحساب الجاري بيحمّل من السيرفر (لازم إنترنت).</p>'}${srvLine()}</details>`:''}
   <details class="sec more"><summary>⚙️ ${[can('users')&&'الحسابات',can('lists')&&'القوايم',can('export')&&'ERPNext',S.api&&can('devs')&&'الموبايلات'].filter(Boolean).join(' · ')||'الإعدادات'}</summary>${H_SET.replace('<h2 class="hd">الإعدادات</h2>','')}</details>`;
   $('#main').innerHTML=HOME;
   const bindAll=()=>{
