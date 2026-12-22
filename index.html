@@ -468,7 +468,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-22.2013';
+const APPV='2026-12-22.2046';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -730,7 +730,7 @@ const monTag=it=>{const m=monOf(it);return m?`<span class="mon" style="--mc:${MO
 const kgTot=b=>Math.round(Object.keys(cart).filter(k=>bk(k)===b).reduce((a,k)=>a+cart[k],0)*BY[b].p*100)/100;
 const stile=it=>{const n=cq(it.b);return `<div class="st${n?' in':''}${isOut(it)&&!n?' out':''}" data-b="${esc(it.b)}" role="button" tabindex="0" aria-label="${esc(it.n)} ${it.p} جنيه">
   <div class="sti">${it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<span>${esc(it.n[0])}</span>`}${it.f===1?'<i class="fd">صيامي</i>':it.f===2?'<i class="fd fish">سمك</i>':''}${isOut(it)?'<i class="oo">نفذت</i>':''}${n?`<i class="qn">${ar(n)}</i>`:''}<button class="cam" data-c="${esc(it.b)}" aria-label="صورة وتفاصيل ${esc(it.n)}">📷</button></div>
-  <b>${esc(it.n)}${dupName(it)?`<small style="display:block;font-weight:600;font-size:12px;opacity:.75">${esc(String(it.s||'').replace(/^مخبوزات\s*/,''))}</small>`:''}</b>${n?`<div class="sc"><button data-m="${esc(it.b)}" aria-label="ناقص واحد">−</button><span>${ar(isKg(it.b)?kgTot(it.b):it.p*n)} ج</span><button data-p="${esc(it.b)}" aria-label="زيادة واحد">+</button></div>`:`<div class="spr"><span class="sp">${ar(it.p)} <small>ج</small></span><span class="add" aria-hidden="true">+</span></div>`}</div>`};
+  <b>${esc(it.n)}${dupName(it)?`<small style="display:block;font-weight:600;font-size:12px;opacity:.75">${esc(String(it.s||'').replace(/^مخبوزات\s*/,''))}</small>`:''}${monTag(it)}</b>${n?`<div class="sc"><button data-m="${esc(it.b)}" aria-label="ناقص واحد">−</button><span>${ar(isKg(it.b)?kgTot(it.b):it.p*n)} ج</span><button data-p="${esc(it.b)}" aria-label="زيادة واحد">+</button></div>`:`<div class="spr"><span class="sp">${ar(it.p)} <small>ج</small></span><span class="add" aria-hidden="true">+</span></div>`}</div>`};
 function fitGrid(){
   const W=Math.min(innerWidth,1240)-2*Math.max(innerWidth*.04,12);
   const cols=Math.max(3,Math.floor((W+8)/118));
@@ -844,8 +844,8 @@ function newItem(code){
     const it={b:code,s:sec,n,p,c,i:'',x:1};if(tab==='sell')it.req={src:'كاشير',by:S.servant,t:Date.now()};S.extra=(S.extra||[]).concat(it);save();queue('item',it);ITEMS.push(it);BY[code]=it;closeSheet();onCode(code)};
 }
 // جولة ٧ بند ٣: المخزون بيقول الصنف خلص → أول دوسة تنبيه، التانية تضيف (يمكن الجرد غلط أو البضاعة وصلت ومااتسجلتش)
-// يوسف ٢٢ ديسمبر: الفراخ والبط والرومي بالكيلو. أي صنف اسمه فيه «– الكيلو» بيسأل عن الوزن، والعدد = الوزن بالكيلو
-const isKg=b=>!!(BY[b]&&/[–-]\s*الكيلو/.test(BY[b].n));
+// يوسف ٢٢ ديسمبر: الفراخ والبط والرومي بالكيلو. أي صنف اسمه فيه «– بالكيلو» (أو «– الكيلو» القديمة) بيسأل عن الوزن، والعدد = الوزن بالكيلو
+const isKg=b=>!!(BY[b]&&/[–-]\s*(ب)?الكيلو/.test(BY[b].n));
 // يوسف ٢٢ ديسمبر: كل فرخة/بطة/طبق بالوزن سطر لوحده بوزنه. مفتاحه في السلة «باركود~رقم»
 const bk=k=>String(k).split('~')[0],isPc=k=>String(k).includes('~'),kgN=b=>Object.keys(cart).filter(k=>bk(k)===b).length,cq=b=>isKg(b)?kgN(b):(cart[b]||0);const kgR=w=>Math.round(w*100)/100;
 function askKg(b,cb,cur){const it=BY[b];openSheet(`<h2 style="margin-top:0">${esc(it.n)}</h2><p>الوزن كام كيلو؟ <span class="mut">(سعر الكيلو ${ar(it.p)} ج)</span></p><input id="kgw" class="inp" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="1.25" value="${cur?cur:''}" style="font-size:24px;text-align:center"><p id="kgp" class="mut" style="font-size:18px;text-align:center"></p><div id="kgpad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${['١','٢','٣','٤','٥','٦','٧','٨','٩','٫','٠','⌫'].map(k=>`<button class="btn" type="button" data-kk="${k}" style="min-height:48px;font-size:22px">${k==='٫'?'<b style="font-size:30px">٫</b> <small>كسر</small>':k==='٠'?'٠ <small>صفر</small>':k}</button>`).join('')}</div><button class="btn ok" id="kgok" style="width:100%;min-height:54px">ضيف</button>`);
