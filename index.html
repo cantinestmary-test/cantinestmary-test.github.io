@@ -434,7 +434,7 @@ body{background:#FFFFFF!important}header{background:#FFFFFF!important;border-bot
 .dpk .btn.on,.qk .btn.on,.dpk .tq .btn.on{background:#fff!important;color:#3A2E27!important;border:1.5px solid #3A2E27!important}
 .qtyn{cursor:pointer;min-width:30px;text-align:center;border-bottom:1px dashed #C9B9A6}.qin{width:62px;font:inherit;font-weight:800;text-align:center;border:1.5px solid #3A2E27;border-radius:8px;padding:3px 2px;background:#fff}
 .sti i.mnk{bottom:4px;inset-inline-start:4px;background:rgba(255,255,255,.94);color:#5c524b;border:1px solid #EAE2D7;font-weight:600;font-size:11px;line-height:17px;padding:0 6px;max-width:calc(100% - 42px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sti i.mnk::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mc);margin-inline-end:4px;vertical-align:middle}
-.st b{-webkit-line-clamp:2!important;max-height:calc(2.5em + 2px)!important;min-height:calc(2.5em + 2px)!important;font-size:12px!important}.sti{height:calc(var(--th,134px) - 50px - 2.5em)!important}
+.st b{-webkit-line-clamp:3!important;max-height:calc(3.75em + 2px)!important;min-height:calc(3.75em + 2px)!important;font-size:12px!important}.sti{height:calc(var(--th,134px) - 50px - 3.75em)!important}
 </style>
 </head>
 <body>
@@ -469,7 +469,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-22.2151';
+const APPV='2026-12-22.2242';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -730,6 +730,14 @@ const monOf=it=>{const s=String(it.s||'');if(!/^دير/.test(s))return '';const 
 const monTag=it=>{const m=monOf(it);return m?`<i class="mnk" style="--mc:${MONC[m]||'#8a7f76'}">${esc(m)}</i>`:''};
 // يوسف ٢٢ ديسمبر: اسم الدير بيتكتب في العلامة اللي على الصورة، فبيتشال من آخر الاسم في الكارت بس
 const tName=it=>monOf(it)?String(it.n).replace(/\s*\([^)]*\)\s*$/,''):it.n;
+// ٢٢ ديسمبر: الكارت سطرين بس. لو الاسم طويل، القص بيبقى في النص مش في الآخر، عشان الحجم أو النوع («½ كجم»، «٤٠٠ جم»، «بارد») يفضل باين
+const _ncv=document.createElement('canvas').getContext('2d');
+function fitName(n,w,font,f=0.86){_ncv.font=font;const m=t=>_ncv.measureText(t).width,B=3*w*f;if(m(n)<=B)return n;
+  const i=n.lastIndexOf(' – ');let tail=i>0?n.slice(i+3):n.split(' ').slice(-2).join(' ');
+  if(m('… '+tail)>B*0.62)tail=tail.split(' ').slice(-2).join(' ');if(m('… '+tail)>B*0.62)tail=tail.split(' ').slice(-1).join(' ');
+  const tw=m('… '+tail);let k=n.length;while(k>0&&m(n.slice(0,k))+tw>B)k--;return n.slice(0,k).trim()+'… '+tail}
+function fitNames(root){(root||document).querySelectorAll('.st b[title]').forEach(e=>{if(e.children.length||!e.clientWidth)return;const full=e.dataset.full||e.textContent;e.dataset.full=full;const cs=getComputedStyle(e);const w=e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ft=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let f=0.9;e.textContent=fitName(full,w,ft,f);while(e.scrollHeight>e.clientHeight+1&&f>0.5){f-=0.05;e.textContent=fitName(full,w,ft,f)}})}
+try{let _fq=0;new MutationObserver(()=>{if(_fq)return;_fq=requestAnimationFrame(()=>{_fq=0;fitNames()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
 const kgTot=b=>Math.round(Object.keys(cart).filter(k=>bk(k)===b).reduce((a,k)=>a+cart[k],0)*BY[b].p*100)/100;
 const stile=it=>{const n=cq(it.b);return `<div class="st${n?' in':''}${isOut(it)&&!n?' out':''}" data-b="${esc(it.b)}" role="button" tabindex="0" aria-label="${esc(it.n)} ${it.p} جنيه">
   <div class="sti">${it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<span>${esc(it.n[0])}</span>`}${it.f===1?'<i class="fd">صيامي</i>':it.f===2?'<i class="fd fish">سمك</i>':''}${isOut(it)?'<i class="oo">نفذت</i>':''}${n?`<i class="qn">${ar(n)}</i>`:''}${monTag(it)}<button class="cam" data-c="${esc(it.b)}" aria-label="صورة وتفاصيل ${esc(it.n)}">📷</button></div>
