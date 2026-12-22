@@ -467,7 +467,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-22.1512';
+const APPV='2026-12-22.1852';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -922,7 +922,7 @@ function rTill(){
 }
 let locked=false;
 // يوسف ٢٢ ديسمبر: تغيير طريقة الدفع في بيعة أو دفعة أوردر اتسجلت (كاش ↔ إنستا باي)، للمسؤول الرئيسي بس، من غير إلغاء
-const smBtn=s=>isSuper()&&!s.r&&!s.ah&&(s.m==='cash'||s.m==='insta')?`<button class="btn" data-smeth="${s.id}|${s.m==='cash'?'insta':'cash'}" style="min-height:38px;width:100%;margin-top:6px">غيّرها لـ${s.m==='cash'?'إنستا باي':'كاش'}</button>`:'';
+const smBtn=s=>isSuper()&&!s.r&&!s.ah&&(s.m==='cash'||s.m==='insta')?`<button class="btn" data-smeth="${s.id}|${s.m==='cash'?'insta':'cash'}" style="min-height:38px;width:100%;margin-top:6px">غيّر الـ${ar(s.tot)} ${s.m==='cash'?'الكاش لإنستا باي':'الإنستا باي لكاش'}</button>`:'';
 function smClosed(t){return (S.closes||[]).some(c=>c.t>t&&(!c.oid||+c.oid<=t))}
 function chMeth(id,m,after){const L=(S.remote||[]).concat(S.sales).filter(x=>String(x.id)===String(id)),s0=L[0];const o=S.orders.find(x=>(x.pays||[]).some(p=>String(p.sid)===String(id)));
   if(!s0&&!o)return toast('مش لاقي الدفعة دي',1);if(s0&&(s0.ah||s0.r))return toast('دي عهدة أو مرتجع، مينفعش تتغير من هنا',1,4000);
@@ -1922,7 +1922,7 @@ function rOrderPane(){
     ${o._ed===k?`<div class="note" style="margin-top:6px">لو حالة الصنف اتكتبت غلط وقت الأوردر (موجود ولا لسه هييجي). ده مش إلغاء: الإلغاء من «العميل لغى».<button class="btn" data-tg="${k}" style="width:100%;margin-top:6px">${wt>0?'الصنف ده موجود في الكانتين':'الصنف ده مش موجود، لسه هييجي من المورد'}</button><a href="#" data-ed="${k}" class="mut" style="display:block;margin-top:6px">رجوع</a></div>`:''}</div>`};
   const grp=(L,h)=>L.length?(h?`<h3 class="osh">${h}</h3>`:'')+L.map(([l,k])=>line(l,k)).join(''):'';
   const all=o.lines.map((l,k)=>[l,k]).reverse(); // يوسف ١٧ ديسمبر: آخر صنف اتضاف فوق
-  const payBox=bal<=0?(paid>0?`<div class="note">مدفوع ✓ ${[...new Set(o.pays.map(p=>PM[p.m]))].join(' + ')}${o.pays.some(p=>p.m==='insta'&&!p.ok)?' · <b>إنستا باي مستني تأكيد يوسف</b>':''}${isSuper()?o.pays.filter(p=>p.m==='cash'||p.m==='insta').map(p=>`<button class="btn" data-smeth="${p.sid}|${p.m==='cash'?'insta':'cash'}" style="min-height:38px;width:100%;margin-top:6px">${ar(p.amt)} ج ${PM[p.m]} ← خليها ${p.m==='cash'?'إنستا باي':'كاش'}</button>`).join(''):''}${bal<0?` · <b>العميل ليه ${ar(-bal)} ج</b>: دوس «احفظ» تبقى رصيد في حسابه، أو رجّعهم من «العميل لغى / رجّع فلوس»`:''}</div>`:'')
+  const payBox=bal<=0?(paid>0?`<div class="note">مدفوع ✓ ${[...new Set(o.pays.map(p=>PM[p.m]))].join(' + ')}${o.pays.some(p=>p.m==='insta'&&!p.ok)?' · <b>إنستا باي مستني تأكيد يوسف</b>':''}${isSuper()?o.pays.filter(p=>p.m==='cash'||p.m==='insta').map(p=>`<button class="btn" data-smeth="${p.sid}|${p.m==='cash'?'insta':'cash'}" style="min-height:38px;width:100%;margin-top:6px">غيّر الـ${ar(p.amt)} ${p.m==='cash'?'الكاش لإنستا باي':'الإنستا باي لكاش'}</button>`).join(''):''}${bal<0?` · <b>العميل ليه ${ar(-bal)} ج</b>: دوس «احفظ» تبقى رصيد في حسابه، أو رجّعهم من «العميل لغى / رجّع فلوس»`:''}</div>`:'')
    :o._cash?`<div class="card"><h3 style="margin-top:0">هيدفع ${ar(o._amt)} كاش. العميل دفع كام؟</h3><div class="qk">${[...new Set([o._amt,...[100,200,500,1000].filter(v=>v>o._amt)])].slice(0,5).map(v=>`<button class="btn" data-og="${v}">${ar(v)}</button>`).join('')}</div>
    <input autocomplete="off" class="inp" id="ogiven" inputmode="numeric" dir="rtl" placeholder="أو اكتب المبلغ" style="margin-top:8px;text-align:right;font-size:24px;font-weight:800"><div class="tot" id="orest"><span>الباقي للعميل</span><span>—</span></div>
    <div class="row2"><button class="btn ok" id="ocok">استلمت ${ar(o._amt)} كاش ✓</button><button class="btn" id="ocx">رجوع</button></div></div>`
