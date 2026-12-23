@@ -467,11 +467,12 @@ const $=s=>document.querySelector(s);
 const noAC=r=>{(r.querySelectorAll?r:document).querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([autocomplete]),textarea:not([autocomplete])').forEach(x=>{x.setAttribute('autocomplete','off');x.setAttribute('autocorrect','off');if(!x.name)x.setAttribute('name','f'+Math.random().toString(36).slice(2,8))})};
 try{new MutationObserver(M=>M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input,textarea'))noAC(n.parentNode||document);else noAC(n)}}))).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>noAC(document))}catch(e){}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
+// يوسف ٢٣ ديسمبر: الكسر نقطة «.» والآلاف فاصلة «,» (الأرقام نفسها عربي)
+const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2}).replace(/٬/g,',').replace(/٫/g,'.');
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-23.0513';
+const APPV='2026-12-23.0557';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -659,7 +660,7 @@ const noImgWhy=r=>hasImg(r)?'':(r.noimg||String(r.url||'').replace(/^الفات�
 const noImgClosed=r=>/^الفاتورة ناقصة \(اتقفلت/.test(String(r&&r.url||''));
 const noImgRecs=()=>recs().filter(r=>r.st!=='no'&&!hasImg(r)&&!noImgClosed(r));
 // يوسف ٢١ ديسمبر: اترجع جزء بس من الفاتورة (بيتكتب في خانة «اترجعتله» على الشيت: «… – جزء ١٢٦٣٩٫١٥ …»)
-const refPart=r=>{const m=r&&r.ref&&String(r.ref.by||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'').match(/جزء\s*([\d.]+)/);return m?+m[1]:0};
+const refPart=r=>{const m=r&&r.ref&&String(r.ref.by||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[٬,]/g,'').match(/جزء\s*([\d.]+)/);return m?+m[1]:0};
 const refOpen=r=>!r.ref||refPart(r)>0&&refPart(r)<r.paid-0.01;
 // ٢١ ديسمبر (يوسف): صاحب الإنستا باي ليه حساب جاري (yaView) بدل ما فواتيره تتعلّم «اترجعتله» واحدة واحدة
 const yWho=()=>(S.ya&&S.ya.ip)||((S.users||[]).find(u=>u.ip)||{}).n||'يوسف';
@@ -861,12 +862,12 @@ function newItem(code){
 const isKg=b=>!!(BY[b]&&/[–-]\s*(ب)?الكيلو/.test(BY[b].n));
 // يوسف ٢٢ ديسمبر: كل فرخة/بطة/طبق بالوزن سطر لوحده بوزنه. مفتاحه في السلة «باركود~رقم»
 const bk=k=>String(k).split('~')[0],isPc=k=>String(k).includes('~'),kgN=b=>Object.keys(cart).filter(k=>bk(k)===b).length,cq=b=>isKg(b)?kgN(b):(cart[b]||0);const kgR=w=>Math.round(w*100)/100;
-function askKg(b,cb,cur){const it=BY[b];openSheet(`<h2 style="margin-top:0">${esc(it.n)}</h2><p>الوزن كام كيلو؟ <span class="mut">(سعر الكيلو ${ar(it.p)} ج)</span></p><input id="kgw" class="inp" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="1.25" value="${cur?cur:''}" style="font-size:24px;text-align:center"><p id="kgp" class="mut" style="font-size:18px;text-align:center"></p><div id="kgpad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${['١','٢','٣','٤','٥','٦','٧','٨','٩','٫','٠','⌫'].map(k=>`<button class="btn" type="button" data-kk="${k}" style="min-height:48px;font-size:22px">${k==='٫'?'<b style="font-size:30px">٫</b> <small>كسر</small>':k==='٠'?'٠ <small>صفر</small>':k}</button>`).join('')}</div><button class="btn ok" id="kgok" style="width:100%;min-height:54px">ضيف</button>`);
+function askKg(b,cb,cur){const it=BY[b];openSheet(`<h2 style="margin-top:0">${esc(it.n)}</h2><p>الوزن كام كيلو؟ <span class="mut">(سعر الكيلو ${ar(it.p)} ج)</span></p><input id="kgw" class="inp" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="1.25" value="${cur?cur:''}" style="font-size:24px;text-align:center"><p id="kgp" class="mut" style="font-size:18px;text-align:center"></p><div id="kgpad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${['١','٢','٣','٤','٥','٦','٧','٨','٩','.','٠','⌫'].map(k=>`<button class="btn" type="button" data-kk="${k}" style="min-height:48px;font-size:22px">${k==='.'?'<b style="font-size:30px">.</b> <small>كسر</small>':k==='٠'?'٠ <small>صفر</small>':k}</button>`).join('')}</div><button class="btn ok" id="kgok" style="width:100%;min-height:54px">ضيف</button>`);
   const i=$('#kgw'),up=()=>{const w=kgR(toNum(i.value));{const kg=Math.floor(w+1e-9),g=Math.round((w-kg)*1000);$('#kgp').innerHTML=w>0?'<b style="font-size:22px;color:var(--ink,#3A2E27)">'+(kg?ar(kg)+' كيلو':'')+(kg&&g?' و':'')+(g?ar(g)+' جرام':'')+'</b><br>'+ar(w)+' كجم × '+ar(it.p)+' = '+ar(Math.round(w*it.p*100)/100)+' ج':''}};i.oninput=up;up();
   // يوسف ٢٢ ديسمبر: الكيبورد بتاع الموبايل ساعات مافيهوش علامة العشري، فالشاشة فيها أرقام و«٫» بتوعها
-  document.querySelectorAll('#kgpad [data-kk]').forEach(x=>x.onpointerdown=e=>e.preventDefault());document.querySelectorAll('#kgpad [data-kk]').forEach(x=>x.onclick=()=>{const k=x.dataset.kk;if(k==='⌫')i.value=i.value.slice(0,-1);else if(k==='٫'){if(!/[.,٫،٬]/.test(i.value))i.value=(i.value||'٠')+'٫'}else i.value+=k;up()});
-  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>i.focus(),50);else i.setAttribute('inputmode','none');
-  const go=()=>{const w=kgR(toNum(i.value));if(!(w>0)||w>50)return toast('اكتب الوزن بالكيلو، مثلاً ١٫٢٥',1);closeSheet(true);cb(w)};$('#kgok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  document.querySelectorAll('#kgpad [data-kk]').forEach(x=>x.onpointerdown=e=>e.preventDefault());document.querySelectorAll('#kgpad [data-kk]').forEach(x=>x.onclick=()=>{const k=x.dataset.kk;if(k==='⌫')i.value=i.value.slice(0,-1);else if(k==='.'){if(!/[.,٫،٬]/.test(i.value))i.value=(i.value||'٠')+'.'}else i.value+=k;up()});
+  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>i.focus(),50);else{i.readOnly=true;i.setAttribute('inputmode','none');i.style.caretColor='transparent';i.onfocus=()=>i.blur()} // يوسف ٢٣ ديسمبر: على الموبايل كيبورد الآيفون كان بيفتح فوق أرقامنا
+  const go=()=>{const w=kgR(toNum(i.value));if(!(w>0)||w>50)return toast('اكتب الوزن بالكيلو، مثلاً ١.٢٥',1);closeSheet(true);cb(w)};$('#kgok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
 let OOK={},KGOK=0;
 function add(b,n=1){const B=bk(b);if(isKg(B)&&!KGOK){if(n>0){askKg(B,w=>{let i=1;while(cart[B+'~'+i]!=null)i++;KGOK=1;try{add(B+'~'+i,w)}finally{KGOK=0}});return}const ks=isPc(b)?[b]:Object.keys(cart).filter(k=>bk(k)===B);if(!ks.length)return;b=ks[ks.length-1];n=-(cart[b]||0)}if(n>0&&cOpen()){toast('البيع واقف لحد ما الجرد يتعتمد',1);return}if(n>0&&BY[B]&&!OOK[B]){const st=stock(B),have=Object.keys(cart).filter(k=>bk(k)===B).reduce((a,k)=>a+cart[k],0);if(st!=null&&have+n>st){OOK[B]=1;toast(BY[B].n+': المخزون بيقول '+(st>0?'فاضل '+ar(st)+' بس':'إنه خلص')+'. لو موجود قدامك دوس تاني',1,4000);return}}
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
@@ -1184,7 +1185,7 @@ const digits=s=>nd(s).replace(/\s/g,'');
 // رقم بالعربي أو الإنجليزي، وبالعلامة العشرية العربي (٫) أو النقطة أو الفصلة
 const ruleP=c=>c>0?Math.ceil(Math.round(c*1.1*100)/100/5)*5:0;
 const sell=ruleP;
-const toNum=s=>{const v=digits(s).replace(/[٫,،٬]/g,'.');return v===''||isNaN(+v)?NaN:+v};
+const toNum=s=>{let v=digits(s);if(/^\s*-?\d{1,3}([,٬،]\d{3})+([.٫]\d+)?\s*$/.test(v))v=v.replace(/[,٬،]/g,'');v=v.replace(/[٫,،٬]/g,'.');return v===''||isNaN(+v)?NaN:+v};
 const pinHash=(n,pin)=>sha(n.trim()+':'+pin);
 const me=()=>S.users.find(u=>u.n===S.servant&&u.on!==false);
 const isAdmin=()=>me()?.r==='admin';
@@ -2118,7 +2119,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-qn]');if(
   const [kind,key]=el.dataset.qn.split(/:(.*)/s);if(kind==='c'&&isPc(key)){const pane=sheetOn()&&$('#pane #padd');askKg(bk(key),w=>{cart[key]=w;save();render();if(pane)payPane()},cart[key]);return}const cur=kind==='c'?(cart[key]||0):(ord&&ord.lines[+key]?ord.lines[+key].q-ord.lines[+key].x:0);
   el.innerHTML=`<input class="qin" type="text" inputmode="${isKg(kind==='c'?bk(key):(ord&&ord.lines[+key]||{}).b)?'decimal':'numeric'}" dir="ltr" value="${cur}" aria-label="العدد">`;const i=el.querySelector('input');i.focus();i.select();let done=0;
   const fin=ok=>{if(done)return;done=1;const kg=isKg(kind==='c'?bk(key):(ord&&ord.lines[+key]||{}).b),n=kg?kgR(toNum(i.value)):Math.floor(toNum(i.value));
-    if(ok&&n>=0&&n!==cur){if(kind==='c'&&isPc(key)){if(n>0&&n<=50)cart[key]=n;else if(!n)delete cart[key];else toast('اكتب الوزن بالكيلو، مثلاً ١٫٢٥',1);save();render();if(sheetOn()&&$('#pane #padd'))Object.keys(cart).length?payPane():closeSheet(true)}else if(kind==='c'){add(key,n-cur)}
+    if(ok&&n>=0&&n!==cur){if(kind==='c'&&isPc(key)){if(n>0&&n<=50)cart[key]=n;else if(!n)delete cart[key];else toast('اكتب الوزن بالكيلو، مثلاً ١.٢٥',1);save();render();if(sheetOn()&&$('#pane #padd'))Object.keys(cart).length?payPane():closeSheet(true)}else if(kind==='c'){add(key,n-cur)}
       else{const o=ord,l=o.lines[+key];if(n<l.h){toast('اتسلّم منه '+ar(l.h)+'. لو العميل رجّع حاجة دوس −',1);rOrderPane();return}oSetQ(o,+key,n);rOrderPane();return}}
     else if(kind==='c'){render()}else rOrderPane()};
   i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();fin(1)}else if(ev.key==='Escape')fin(0)};i.onblur=()=>fin(1);i.onclick=ev=>ev.stopPropagation()},true);
