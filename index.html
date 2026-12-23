@@ -472,7 +472,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2}).repla
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-23.1007';
+const APPV='2026-12-23.1037';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -819,7 +819,7 @@ const qGrp=L=>{const O={};ITEMS.forEach(i=>{if(!(i.s in O))O[i.s]=Object.keys(O)
 function qSug(){if(qHide)return '';const L=qList();if(qSel>=L.length)qSel=0;const nw=isAdmin()&&q&&!/^\d{4,}$/.test(digits(q));if(!L.length&&!nw)return '';
   return `<div class="csug on isug" id="qS"><button type="button" class="mut qcl" id="qcl">✕ اقفل القايمة (الكلمة تفضل والكروت متفلترة)</button>${L.map((i,k)=>`${k===0||L[k-1].s!==i.s?`<div class="qgh">${esc(i.s||'')}</div>`:''}<button type="button" data-qa="${esc(i.b)}" class="${k===qSel?'hi':''}"><b>${esc(i.n)}</b><span><b style="font-weight:800;color:#3a302a">${ar(i.p)} ج</b></span></button>`).join('')}${nw?`<button type="button" data-qa="" class="mut nw">➕ صنف جديد: «${esc(q)}»</button>`:''}</div>`}
 // ١٣ ديسمبر (يوسف): بعد ما تختار صنف من اللستة، الكلمة والفلتر يفضلوا (اللستة بس تتقفل). يتمسحوا بـ ✕ أو لما تمسح الكلمة. الكلمة بتبقى متعلّمة، فأي كتابة أو سكان جديد بيحل محلها
-function qPick(b){qHide=false;if(b){qSel=0;qHide=!!q;add(b);render();setTimeout(()=>{const i=$('#q');if(i&&!sheetOn()&&!matchMedia('(pointer:coarse)').matches){i.focus();try{i.select()}catch(e){}}else if(i&&document.activeElement===i)i.blur()},30)}else{const nm=q.trim();q='';qSel=0;render();newItem('R'+Date.now());setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)}}
+function qPick(b){qHide=false;if(b){qSel=0;qHide=!!q;/* يوسف ٢٣ ديسمبر: على الموبايل البحث يتمسح بعد الاختيار، عشان الدوسة على البحث تاني ماترجعش نفس النتايج (كانت بتنزل فرخة تانية) */if(matchMedia('(pointer:coarse)').matches){q='';qHide=false}add(b);render();setTimeout(()=>{const i=$('#q');if(i&&!sheetOn()&&!matchMedia('(pointer:coarse)').matches){i.focus();try{i.select()}catch(e){}}else if(i&&document.activeElement===i)i.blur()},30)}else{const nm=q.trim();q='';qSel=0;render();newItem('R'+Date.now());setTimeout(()=>{if($('#nn'))$('#nn').value=nm},50)}}
 function bindQSug(){const B=$('#qS');if(B){const fit=()=>{const t=B.getBoundingClientRect().top;B.style.maxHeight=Math.max(180,innerHeight-t-14)+'px'};fit();const hi=B.querySelector('.hi');if(hi&&hi.scrollIntoView)hi.scrollIntoView({block:'nearest'})}document.querySelectorAll('#qS [data-qa]').forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();qPick(x.dataset.qa)}));if($('#qcl'))$('#qcl').addEventListener('pointerdown',e=>{e.preventDefault();qClose()})}
 // يوسف ١٢ ديسمبر: يقفل القايمة والكلمة تفضل مكتوبة والكروت ورا متفلترة عليها. تدوس على خانة البحث أو تكتب = القايمة ترجع
 function qClose(){if(!$('#qS'))return false;qHide=true;render();return true}
