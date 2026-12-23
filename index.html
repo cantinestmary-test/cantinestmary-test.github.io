@@ -472,7 +472,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2}).repla
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-23.1120';
+const APPV='2026-12-23.1635';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -728,8 +728,8 @@ const FAV=['سندوتشات','مشاريب سخنة'];
 let pagerObs=null;const TMIN=128;
 // شاشة البيع زي البوكلت: كل صفحة على قد الشاشة بالظبط، والقسم الكبير بيتقسم لكذا صفحة، والسحب صفحة صفحة
 // يوسف ٢٢ ديسمبر: نفس الصنف من ديرين (فراخ، مفروم…) بيتفرّق بنقطة لون الدير واسمه تحت الاسم. في شاشة البيع بس
-const MONC={'العجايبي':'#3F6D7A','بيشوي':'#B08A44','التوماسي':'#5E7A3A','النوبارية':'#A8432B','السريان':'#7A5C8E','الأنبا مقار':'#6B5B4B'};
-const monOf=it=>{const s=String(it.s||'');if(!/^دير/.test(s))return '';const k=Object.keys(MONC).find(k=>s.includes(k));return k||s.replace(/^دير\s*/,'')};
+const MONC={'العجايبي':'#3F6D7A','بيشوي':'#B08A44','التوماسي':'#5E7A3A','النوبارية':'#A8432B','السريان':'#7A5C8E','الأنبا مقار':'#6B5B4B','واسيلي':'#B39463','فانوس':'#D07A2E','سو جود':'#4FA58C','الفؤاد':'#6A7F95'};
+/* يوسف ٢٣ ديسمبر: «منتجات دير التوماسي» ماكانش بيطلع له علامة لأنه مش بيبدأ بـ«دير» *//* يوسف ٢٣ ديسمبر: نفس العلامة لواسيلي وفانوس وسو جود والفؤاد */const monOf=it=>{const s=String(it.s||'');if(!/دير|واسيلي|فانوس|سو جود|الفؤاد/.test(s))return '';const k=Object.keys(MONC).find(k=>s.includes(k));return k||s.replace(/^.*?دير\s*/,'')};
 const monTag=it=>{const m=monOf(it);return m?`<i class="mnk" style="--mc:${MONC[m]||'#8a7f76'}">${esc(m)}</i>`:''};
 // يوسف ٢٢ ديسمبر: اسم الدير بيتكتب في العلامة اللي على الصورة، فبيتشال من آخر الاسم في الكارت بس
 const tName=it=>monOf(it)?String(it.n).replace(/\s*\([^)]*\)\s*$/,''):it.n;
