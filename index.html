@@ -433,8 +433,10 @@ body{background:#FFFFFF!important}header{background:#FFFFFF!important;border-bot
 .seg button.on{background:#fff!important;color:#3A2E27!important;box-shadow:0 1px 3px rgba(58,46,39,.18)!important;font-weight:800}
 .dpk .btn.on,.qk .btn.on,.dpk .tq .btn.on{background:#fff!important;color:#3A2E27!important;border:1.5px solid #3A2E27!important}
 .qtyn{cursor:pointer;min-width:30px;text-align:center;border-bottom:1px dashed #C9B9A6}.qin{width:62px;font:inherit;font-weight:800;text-align:center;border:1.5px solid #3A2E27;border-radius:8px;padding:3px 2px;background:#fff}
-.sti i.mnk{bottom:4px;inset-inline-start:4px;background:rgba(255,255,255,.94);color:#5c524b;border:1px solid #EAE2D7;font-weight:600;font-size:11px;line-height:17px;padding:0 6px;max-width:calc(100% - 42px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sti i.mnk::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mc);margin-inline-end:4px;vertical-align:middle}
+.sti i.mnk{bottom:4px;inset-inline-start:4px;background:rgba(255,255,255,.94);color:#5c524b;border:1px solid #EAE2D7;font-weight:600;font-size:11px;line-height:17px;padding:0 6px;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sti i.mnk::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mc);margin-inline-end:4px;vertical-align:middle}
 .st b{-webkit-line-clamp:3!important;max-height:calc(3.75em + 2px)!important;min-height:calc(3.75em + 2px)!important;font-size:12px!important}.sti{height:calc(var(--th,134px) - 50px - 3.75em)!important}
+/* يوسف ٢٣ ديسمبر «اه اعمل كده»: صورة الصنف بعرض الكارت، ومن غير زرار الكاميرا في البيع (التفاصيل بضغطة طويلة) */
+.st .sti img{inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
 </style>
 </head>
 <body>
@@ -469,7 +471,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-22.2242';
+const APPV='2026-12-23.0413';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -740,7 +742,7 @@ function fitNames(root){(root||document).querySelectorAll('.st b[title]').forEac
 try{let _fq=0;new MutationObserver(()=>{if(_fq)return;_fq=requestAnimationFrame(()=>{_fq=0;fitNames()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
 const kgTot=b=>Math.round(Object.keys(cart).filter(k=>bk(k)===b).reduce((a,k)=>a+cart[k],0)*BY[b].p*100)/100;
 const stile=it=>{const n=cq(it.b);return `<div class="st${n?' in':''}${isOut(it)&&!n?' out':''}" data-b="${esc(it.b)}" role="button" tabindex="0" aria-label="${esc(it.n)} ${it.p} جنيه">
-  <div class="sti">${it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<span>${esc(it.n[0])}</span>`}${it.f===1?'<i class="fd">صيامي</i>':it.f===2?'<i class="fd fish">سمك</i>':''}${isOut(it)?'<i class="oo">نفذت</i>':''}${n?`<i class="qn">${ar(n)}</i>`:''}${monTag(it)}<button class="cam" data-c="${esc(it.b)}" aria-label="صورة وتفاصيل ${esc(it.n)}">📷</button></div>
+  <div class="sti">${it.i?`<img src="${esc(it.i)}" alt="" loading="lazy">`:`<span>${esc(it.n[0])}</span>`}${it.f===1?'<i class="fd">صيامي</i>':it.f===2?'<i class="fd fish">سمك</i>':''}${isOut(it)?'<i class="oo">نفذت</i>':''}${n?`<i class="qn">${ar(n)}</i>`:''}${monTag(it)}</div>
   <b title="${esc(it.n)}">${esc(tName(it))}${dupName(it)?`<small style="display:block;font-weight:600;font-size:12px;opacity:.75">${esc(String(it.s||'').replace(/^مخبوزات\s*/,''))}</small>`:''}</b>${n?`<div class="sc"><button data-m="${esc(it.b)}" aria-label="ناقص واحد">−</button><span>${ar(isKg(it.b)?kgTot(it.b):it.p*n)} ج</span><button data-p="${esc(it.b)}" aria-label="زيادة واحد">+</button></div>`:`<div class="spr"><span class="sp">${ar(it.p)} <small>ج</small></span><span class="add" aria-hidden="true">+</span></div>`}</div>`};
 function fitGrid(){
   const W=Math.min(innerWidth,1240)-2*Math.max(innerWidth*.04,12);
@@ -1223,7 +1225,7 @@ function enter(n,pin,mc){
   if(S.api&&(mc||isAdmin()&&pin.length<6)){newPin(true,mc);return}
   afterLogin()}
 // المسؤول بيدخل على الرئيسية على طول، ولو عايز يقف على محطة يغيّرها من زرار اسمه فوق. الخدام بيختاروا
-function afterLogin(){if(!S.hintSw){S.hintSw=1;save();setTimeout(()=>toast(desk()?'💡 دوس على الصنف أو اعمل سكان، وزرار Enter يفتح الدفع. ودوس 📷 على أي صنف تشوف تفاصيله':'💡 اسحب الشاشة يمين وشمال تنتقل بين التابات، ودوس 📷 على أي صنف تشوف تفاصيله وتغيّر صورته'),900)}
+function afterLogin(){if(!S.hintSw){S.hintSw=1;save();setTimeout(()=>toast(desk()?'💡 دوس على الصنف أو اعمل سكان، وزرار Enter يفتح الدفع. ودوسة طويلة على أي صنف تشوف تفاصيله':'💡 اسحب الشاشة يمين وشمال تنتقل بين التابات، ودوسة طويلة على أي صنف تشوف تفاصيله وتغيّر صورته'),900)}
   if(isAdmin()){S.station='';tab='day';lastWait=-1;save();render();scrollTo(0,0)}else chooseMode()}
 // تغيير الرقم السري: أي حد لرقمه هو. المسؤول ٦ أرقام على الأقل، والخادم ٤.
 // لازم يتغيّر أول ما الشخص يدخل لو المسؤول هو اللي عمله (عشان محدش يعرف رقم حد)
