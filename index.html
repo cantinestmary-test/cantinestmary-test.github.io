@@ -474,7 +474,7 @@ const ar=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2}).repla
 // ENV بيتكتب وقت البناء (build.sh): live = الحقيقي، test = بيئة التجربة. كل واحدة ليها موقعها وشيتها وتخزينها
 const ENV='test',TEST=ENV==='test';
 const KEY=TEST?'kantin-test-v1':'kantin-proto-v1';
-const APPV='2026-12-24.1640';
+const APPV='2026-12-24.1714';
 let S={users:[],seen:0,servant:'',sales:[],counts:{},countAt:null,orders:[],out:[],api:'',synced:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // الأبلكيشن الحقيقي: لينك الشيت جوه الأبلكيشن، ومفيش مفتاح. كل واحد بياخد «تصريح» للموبايل ده لما يدخل برقمه والنت شغال
@@ -649,6 +649,7 @@ function seedNew(){if(!isSuper()||!S.tok[S.servant]||!BASE.length)return;S.sd=S.
 let BASE=[];
 function applyPupd(){Object.entries(S.pupd||{}).forEach(([b,v])=>{const it=BY[b];if(it){it.p=v.p;it.c=v.c;if(v.ac!=null&&(!it.acd||!v.acd||v.acd>=it.acd)){it.ac=v.ac;it.acd=v.acd;it.acs=v.acs}delete it.pend}})}
 // ٢٤ ديسمبر: التكلفة الفعلية = اللي بندفعه فعلاً للقطعة بعد خصم الفاتورة. «سعر المورد» (c) بيفضل قبل الخصم وبيحسب سعر البيع
+// ٢٤ ديسمبر: أوردر بسعر الشراء = التكلفة الفعلية، ولو مش موجودة سعر المورد (لحد ما قايمة التكاليف تدخل)
 const acOf=it=>+(it&&it.ac)||0,costOf=it=>acOf(it)||(+(it&&it.c)||0);
 let ITEMS=[],BY={},tab=(()=>{try{const t=localStorage.getItem(KEY+'-tab');return ['sell','orders','count','day'].includes(t)?t:'sell'}catch(e){return 'sell'}})(),sec='',q='',cart={},ord=null,camFor='sell';
 // يوسف ١٢ ديسمبر: الرسايل كانت بتختفي قبل ما حد يلحق يقراها. الحمرا ٦–١٢ ثانية على قد طولها، والعادية ٣ ثواني، ودوسة تقفلها
@@ -1855,7 +1856,7 @@ function rOrders(){
 function oAdd(o,b){const it=BY[b];if(!it||it.pend)return;const now=Date.now(),d=today(),old=S.orders.some(x=>x.id===o.id);
   const l=o.lines.find(l=>l.b===b&&dayOf(l.t)===d&&l.h===0&&l.x===0);
   const st=stock(b),have=NOARR||(st!=null?st>(l?l.q:0):(old&&dayOf(o.id)!==d));
-  if(l){l.q++;if(NOARR)l.a=l.q-l.x;else if(l.a===l.q-1&&have)l.a++}else o.lines.push(o.atCost?{b,n:it.n,p:acOf(it)>0?acOf(it):it.p,op:it.p,pw:1,...(acOf(it)>0?{}:{nc:1}),q:1,a:have?1:0,h:0,x:0,t:now}:{b,n:it.n,p:it.p,q:1,a:have?1:0,h:0,x:0,t:now})}
+  if(l){l.q++;if(NOARR)l.a=l.q-l.x;else if(l.a===l.q-1&&have)l.a++}else o.lines.push(o.atCost?{b,n:it.n,p:costOf(it)>0?costOf(it):it.p,op:it.p,pw:1,...(costOf(it)>0?{}:{nc:1}),q:1,a:have?1:0,h:0,x:0,t:now}:{b,n:it.n,p:it.p,q:1,a:have?1:0,h:0,x:0,t:now})}
 // رسالة العميل من غير اسم المورد (يوسف ٦ ديسمبر): بيتشال اسم المورد من اسم الصنف
 const SUPW=['دير الأنبا بيشوي','منتجات دير التوماسي','دير التوماسي','التوماسي','بيشوي','السريان','العجايبي','الفؤاد','واسيلي','فانوس','سو جود','النوبارية','الأنبا مقار'];
 const waName=n=>{let x=' '+n+' ';[...new Set(LV('sups').concat(SUPW))].filter(Boolean).sort((a,b)=>b.length-a.length).forEach(w=>{x=x.split('('+w+')').join(' ').split(' '+w+' ').join(' ')});return x.replace(/\s+/g,' ').replace(/\s+([–-])\s+$/,'').trim()||n};
@@ -1999,7 +2000,7 @@ function rOrderPane(){
   if($('#oprt'))$('#oprt').onclick=()=>printHTML(orderRcpt(o));
   if($('#oat'))$('#oat').onchange=e=>{const on=e.target.checked;o.atCost=on?1:0;o.lines.forEach(l=>{if(l.h>0)return;const it=BY[l.b];
     // ٢٤ ديسمبر: السعر الأصلي = سعر بيع الصنف (مش سعر السطر الحالي)، والجديد = التكلفة الفعلية. مفيش تكلفة فعلية = السطر يفضل بسعر البيع ويتعلّم
-    if(on){l.op=it?it.p:(l.op!=null?l.op:l.p);const c=acOf(it);if(c>0){l.p=c;delete l.nc}else{l.p=l.op;l.nc=1}l.pw=1}else{if(l.op!=null)l.p=l.op;delete l.nc}});rOrderPane()};
+    if(on){l.op=it?it.p:(l.op!=null?l.op:l.p);const c=costOf(it);if(c>0){l.p=c;delete l.nc}else{l.p=l.op;l.nc=1}l.pw=1}else{if(l.op!=null)l.p=l.op;delete l.nc}});rOrderPane()};
   // ٢٤ ديسمبر (يوسف «اوك»): خانة سعر الشراء جوه الأوردر اتشالت. التكلفة بتيجي من الصنف (الاستلام أو صفحة الصنف)
   function oPick(b){oAdd(o,b);toast('اتضاف: '+BY[b].n);o._qh=o._q?1:0;o._fl=b;rOrderPane();o._fl='';setTimeout(()=>{const j=$('#oq');if(j){j.focus();try{j.select()}catch(e){}};const f=document.querySelector('.ofl');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>oPick(b.dataset.a));
